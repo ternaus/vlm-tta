@@ -1,0 +1,18 @@
+name = "mmmu-validation-dev-vote-budget-2026-12-05"
+purpose = "replay the recorded four-call same-image vote at smaller and adaptive budgets on the development part"
+
+[inputs]
+split_cases = "experiments/results/mmmu-validation-dev-holdout-split-2026-12-04/cases.csv"
+calls = "experiments/results/mmmu-validation-dev-vote-budget-2026-12-05/calls.csv"
+vote_answers = "experiments/results/mmmu-validation-gemini-flash-same-image-vote-2026-11-17-gcp-after-update/answers.csv"
+vote_report = "https://github.com/ternaus/vlm-tta/releases/download/experiment-artifacts/mmmu-validation-gemini-flash-same-image-vote-2026-11-17-gcp-after-update-report.json"
+
+[gold]
+# The dataset revision behind hosted benchmark revision 5b008891134ef4c1.
+dataset = "MMMU/MMMU"
+revision = "171b0ef74cd1704464e6940860968009d8cdd59a"
+
+[analysis]
+part = "development"
+bootstrap_samples = 10000
+bootstrap_seed = 20261205

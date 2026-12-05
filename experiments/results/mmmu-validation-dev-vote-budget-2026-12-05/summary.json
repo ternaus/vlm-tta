@@ -1,0 +1,77 @@
+{
+  "cases": 282,
+  "policies": {
+    "vote of 1": {
+      "accuracy": 0.8572695035460993,
+      "calls_per_case": 1.0,
+      "cost_per_case_usd": 0.001531906914893617,
+      "gain_over_one_call": 0.0,
+      "gain_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "vote of 2": {
+      "accuracy": 0.8572695035460993,
+      "calls_per_case": 2.0,
+      "cost_per_case_usd": 0.003063813829787234,
+      "gain_over_one_call": 0.0,
+      "gain_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "vote of 3": {
+      "accuracy": 0.8643617021276596,
+      "calls_per_case": 3.0,
+      "cost_per_case_usd": 0.004595720744680851,
+      "gain_over_one_call": 0.0070921985815602835,
+      "gain_95ci": [
+        -0.00029550827423167864,
+        0.014479905437352244
+      ]
+    },
+    "vote of 4": {
+      "accuracy": 0.8661347517730497,
+      "calls_per_case": 4.0,
+      "cost_per_case_usd": 0.006127627659574468,
+      "gain_over_one_call": 0.008865248226950355,
+      "gain_95ci": [
+        0.0008865248226950354,
+        0.01773049645390071
+      ]
+    },
+    "stop at first agreement": {
+      "accuracy": 0.8661347517730497,
+      "calls_per_case": 2.0786052009456264,
+      "cost_per_case_usd": 0.003203973699763593,
+      "gain_over_one_call": 0.008865248226950355,
+      "gain_95ci": [
+        0.0008865248226950354,
+        0.01773049645390071
+      ]
+    },
+    "stop if first two agree": {
+      "accuracy": 0.8661347517730497,
+      "calls_per_case": 2.1359338061465722,
+      "cost_per_case_usd": 0.003316874704491726,
+      "gain_over_one_call": 0.008865248226950355,
+      "gain_95ci": [
+        0.0008865248226950354,
+        0.01773049645390071
+      ]
+    }
+  },
+  "any_call_correct": 0.8971631205673759,
+  "vote_patterns": {
+    "1-1-1-1 correct": 1,
+    "2-1-1 correct": 2,
+    "2-1-1 wrong": 2,
+    "2-2 correct": 1,
+    "2-2 wrong": 7,
+    "3-1 correct": 12,
+    "3-1 wrong": 7,
+    "4 correct": 228,
+    "4 wrong": 22
+  }
+}
