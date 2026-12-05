@@ -2,15 +2,17 @@ from __future__ import annotations
 
 import pytest
 from scripts.analyze_answer_bank import (
+    FOCUS,
     Question,
     ceilings,
     escalation,
+    groups,
     policies,
     same_view_escalation,
     same_view_vote,
     view_vote,
 )
-from scripts.analyze_vote_budget import Call
+from scripts.analyze_vote_budget import Call, Outcome
 
 VIEWS = ("original", "reduced", "center", "tiles")
 
@@ -73,3 +75,14 @@ def test_ceilings_count_questions_any_sample_answers() -> None:
     assert result["original"] == 0
     assert result["tiles"] == 1
     assert result["any view"] == 1
+
+
+def test_groups_report_focus_accuracy_per_tag_value() -> None:
+    first = Question("dev_Art_1", "A", {}, {"images": "one"})
+    second = Question("dev_Art_2", "A", {}, {"images": "several"})
+    per_question = {name: [Outcome(1.0, 1, 0.0), Outcome(0.0, 1, 0.0)] for name in FOCUS}
+
+    result = groups([first, second], per_question)
+
+    assert result["images: one"] == {"questions": 1} | dict.fromkeys(FOCUS, 1.0)
+    assert result["images: several"]["original x1"] == 0

@@ -79,7 +79,6 @@ TABLE_FIELDS = [
     "completion_tokens",
     "cost_usd",
     "wall_seconds",
-    "trace_id",
 ]
 
 Part = bytes | str
@@ -353,7 +352,6 @@ def table_row(record: dict[str, Any], pattern: str) -> dict[str, Any]:
         "completion_tokens": response["usage"]["completion_tokens"],
         "cost_usd": response["screamingface"]["cost_usd"],
         "wall_seconds": record["wall_seconds"],
-        "trace_id": response["screamingface"]["trace_id"],
     }
 
 

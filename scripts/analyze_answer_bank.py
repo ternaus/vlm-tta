@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import logging
 import tomllib
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from functools import partial
 from itertools import combinations, permutations, product
@@ -21,14 +22,25 @@ from pathlib import Path
 from statistics import fmean
 from typing import TYPE_CHECKING, Any
 
+from PIL import Image
+
 from scripts.analyze_vote_budget import Call, Outcome, first_agreement, paired_interval, vote
-from scripts.mmmu_source import Source
+from scripts.mmmu_source import BENCHMARK_EDGE, MAX_IMAGES, Source
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
 
 LOGGER = logging.getLogger(__name__)
 ORIGINAL = "original"
+# Matched-cost and matched-strategy pairs: (policy, baseline).
+COMPARISONS = [
+    ("vote original+reduced+center+tiles", "original x4"),
+    ("original then reduced>center>tiles until agreement", "original until agreement"),
+    ("tiles x1", "original x1"),
+    ("center x1", "original x1"),
+    ("original until agreement", "original x1"),
+]
+FOCUS = ["original x1", "original until agreement", "tiles x1", "vote original+reduced+center+tiles"]
 
 
 @dataclass(frozen=True)
@@ -36,6 +48,7 @@ class Question:
     mmmu_id: str
     gold: str
     calls: dict[str, tuple[Call, ...]]
+    tags: dict[str, str] = field(default_factory=dict)
 
 
 def mean_outcome(outcomes: Iterable[Outcome]) -> Outcome:
@@ -109,18 +122,41 @@ def load_questions(cfg: dict[str, Any], table: Path) -> list[Question]:
     with table.open(newline="") as stream:
         for row in csv.DictReader(stream):
             calls[row["mmmu_id"]][row["view"]].append(Call(row["answer"], float(Decimal(row["cost_usd"] or 0))))
-    gold: dict[str, str] = {}
+    rows: dict[str, dict[str, Any]] = {}
     for part in cfg["questions"]:
         source = Source(part["dataset"], part["revision"])
-        ids = [mmmu_id for mmmu_id in calls if mmmu_id.startswith(part["split"] + "_")]
-        gold |= {mmmu_id: row["answer"] for mmmu_id, row in source.rows(ids).items()}
+        rows |= source.rows(mmmu_id for mmmu_id in calls if mmmu_id.startswith(part["split"] + "_"))
     expected = cfg["execution"]["samples"]
     complete = [i for i, views in calls.items() if all(len(views[v]) == expected for v in cfg["views"]["names"])]
     if len(complete) < len(calls):
         LOGGER.warning("%d of %d questions lack some calls and are left out.", len(calls) - len(complete), len(calls))
     return [
-        Question(i, gold[i], {view: tuple(calls[i][view]) for view in cfg["views"]["names"]}) for i in sorted(complete)
+        Question(i, rows[i]["answer"], {view: tuple(calls[i][view]) for view in cfg["views"]["names"]}, tags(rows[i]))
+        for i in sorted(complete)
     ]
+
+
+def tags(row: dict[str, Any]) -> dict[str, str]:
+    """Question traits that views might interact with."""
+    images = [row[f"image_{n}"]["bytes"] for n in range(1, MAX_IMAGES + 1) if row[f"image_{n}"]]
+    largest = max(max(Image.open(io.BytesIO(image)).size) for image in images)
+    return {
+        "part": row["id"].split("_", 1)[0],
+        "images": "one" if len(images) == 1 else "several",
+        "source": f"larger than {BENCHMARK_EDGE} px" if largest > BENCHMARK_EDGE else f"within {BENCHMARK_EDGE} px",
+    }
+
+
+def groups(questions: list[Question], per_question: dict[str, list[Outcome]]) -> dict[str, Any]:
+    """Accuracy of the focus policies within each value of each question tag."""
+    result: dict[str, Any] = {}
+    for tag in questions[0].tags:
+        for value in sorted({q.tags[tag] for q in questions}):
+            members = [i for i, q in enumerate(questions) if q.tags[tag] == value]
+            result[f"{tag}: {value}"] = {"questions": len(members)} | {
+                name: fmean(per_question[name][i].accuracy for i in members) for name in FOCUS
+            }
+    return result
 
 
 def analyze(questions: list[Question], cfg: dict[str, Any], analysis: dict[str, Any]) -> dict[str, Any]:
@@ -138,7 +174,19 @@ def analyze(questions: list[Question], cfg: dict[str, Any], analysis: dict[str, 
             "gain_over_one_original_call": fmean(diffs),
             "gain_95ci": [low, high],
         }
-    return {"questions": len(questions), "ceilings": ceilings(questions), "policies": rows}
+    versus = {}
+    for name, baseline in COMPARISONS:
+        diffs = [a.accuracy - b.accuracy for a, b in zip(per_question[name], per_question[baseline], strict=True)]
+        low, high = paired_interval(diffs, analysis["bootstrap_samples"], analysis["bootstrap_seed"])
+        cost = fmean(o.cost for o in per_question[name]) - fmean(o.cost for o in per_question[baseline])
+        versus[f"{name} vs {baseline}"] = {"gain": fmean(diffs), "gain_95ci": [low, high], "extra_cost_usd": cost}
+    return {
+        "questions": len(questions),
+        "ceilings": ceilings(questions),
+        "policies": rows,
+        "comparisons": versus,
+        "groups": groups(questions, per_question),
+    }
 
 
 def main() -> None:
