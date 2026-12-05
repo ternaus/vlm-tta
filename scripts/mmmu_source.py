@@ -58,11 +58,14 @@ class Source:
             partial.replace(path)
         return path
 
+    def subject_rows(self, subject: str, split: str) -> list[dict[str, Any]]:
+        return pq.read_table(self.shard(subject, split)).to_pylist()
+
     def rows(self, mmmu_ids: Iterable[str]) -> dict[str, dict[str, Any]]:
         wanted = set(mmmu_ids)
         found = {}
         for subject, split in sorted({(case_subject(i), case_split(i)) for i in wanted}):
-            for row in pq.read_table(self.shard(subject, split)).to_pylist():
+            for row in self.subject_rows(subject, split):
                 if row["id"] in wanted:
                     found[row["id"]] = row
         if missing := wanted - found.keys():

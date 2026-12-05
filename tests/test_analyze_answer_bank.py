@@ -1,0 +1,75 @@
+from __future__ import annotations
+
+import pytest
+from scripts.analyze_answer_bank import (
+    Question,
+    ceilings,
+    escalation,
+    policies,
+    same_view_escalation,
+    same_view_vote,
+    view_vote,
+)
+from scripts.analyze_vote_budget import Call
+
+VIEWS = ("original", "reduced", "center", "tiles")
+
+
+def calls(answers: str, cost: float = 0.001) -> tuple[Call, ...]:
+    return tuple(Call(answer, cost) for answer in answers)
+
+
+def question(**views: str) -> Question:
+    costs = {"original": 0.001, "reduced": 0.001, "center": 0.002, "tiles": 0.003}
+    return Question("dev_Art_1", "A", {view: calls(views.get(view, "AAAA"), costs[view]) for view in VIEWS})
+
+
+def test_one_call_of_a_view_scores_its_share_of_correct_samples() -> None:
+    outcome = same_view_vote(question(tiles="ABBB"), "tiles", 1)
+
+    assert (outcome.accuracy, outcome.cost) == (0.25, pytest.approx(0.003))
+
+
+def test_view_vote_averages_over_one_sample_per_view() -> None:
+    # Original is right on half of its samples and wins ties; tiles is always wrong.
+    outcome = view_vote(question(original="AABB", tiles="BBBB"), ("original", "tiles"))
+
+    assert outcome.accuracy == 0.5
+    assert outcome.cost == pytest.approx(0.004)
+
+
+def test_escalation_stops_when_two_answers_agree() -> None:
+    # Original and reduced always agree on A, so center and tiles are never called.
+    outcome = escalation(question(), ("original", "reduced", "center", "tiles"))
+
+    assert (outcome.accuracy, outcome.calls) == (1, 2)
+
+
+def test_escalation_reaches_later_views_on_disagreement() -> None:
+    outcome = escalation(question(reduced="BBBB", center="BBBB"), ("original", "reduced", "center", "tiles"))
+
+    # A, B, then B agrees with B: three calls and a wrong answer every time.
+    assert (outcome.accuracy, outcome.calls) == (0, 3)
+    assert outcome.cost == pytest.approx(0.004)
+
+
+def test_same_view_escalation_matches_stopping_at_first_agreement() -> None:
+    outcome = same_view_escalation(question(original="AAAB"), "original")
+
+    assert outcome.calls == pytest.approx(2.5)
+
+
+def test_policies_cover_votes_view_sets_and_escalation_orders() -> None:
+    named = policies(VIEWS, samples=4)
+
+    assert next(iter(named)) == "original x1"
+    assert len(named) == 4 * 4 + 11 + 4 + 6
+    assert "original then tiles>center>reduced until agreement" in named
+
+
+def test_ceilings_count_questions_any_sample_answers() -> None:
+    result = ceilings([question(original="BBBB", tiles="BBBA"), question(original="BBBB", reduced="BBBB")])
+
+    assert result["original"] == 0
+    assert result["tiles"] == 1
+    assert result["any view"] == 1

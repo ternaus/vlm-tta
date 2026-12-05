@@ -1,0 +1,169 @@
+"""Replay the answer bank: views, votes, fixed-view TTA and disagreement-triggered TTA.
+
+Every recorded call is independent, so each policy is evaluated by enumerating the recorded
+samples it could have drawn and averaging accuracy and cost over them. Votes break ties by the
+policy's view order, original first.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import logging
+import tomllib
+from collections import defaultdict
+from dataclasses import dataclass
+from decimal import Decimal
+from functools import partial
+from itertools import combinations, permutations, product
+from pathlib import Path
+from statistics import fmean
+from typing import TYPE_CHECKING, Any
+
+from scripts.analyze_vote_budget import Call, Outcome, first_agreement, paired_interval, vote
+from scripts.mmmu_source import Source
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Sequence
+
+LOGGER = logging.getLogger(__name__)
+ORIGINAL = "original"
+
+
+@dataclass(frozen=True)
+class Question:
+    mmmu_id: str
+    gold: str
+    calls: dict[str, tuple[Call, ...]]
+
+
+def mean_outcome(outcomes: Iterable[Outcome]) -> Outcome:
+    listed = list(outcomes)
+    return Outcome(*(fmean(getattr(o, name) for o in listed) for name in ("accuracy", "calls", "cost")))
+
+
+def scored(question: Question, used: Sequence[Call]) -> Outcome:
+    correct = vote([call.answer for call in used]) == question.gold
+    return Outcome(float(correct), len(used), sum(call.cost for call in used))
+
+
+def same_view_vote(question: Question, view: str, size: int) -> Outcome:
+    """A vote of `size` samples of one view, over every ordered choice of samples."""
+    return mean_outcome(scored(question, chosen) for chosen in permutations(question.calls[view], size))
+
+
+def view_vote(question: Question, views: Sequence[str]) -> Outcome:
+    """A vote over one sample of each view, in view order, over every choice of samples."""
+    return mean_outcome(scored(question, chosen) for chosen in product(*(question.calls[v] for v in views)))
+
+
+def escalation(question: Question, views: Sequence[str]) -> Outcome:
+    """Call the views in order, stopping once one answer has two votes."""
+    outcomes = []
+    for chosen in product(*(question.calls[v] for v in views)):
+        used = chosen[: first_agreement([call.answer for call in chosen])]
+        outcomes.append(scored(question, used))
+    return mean_outcome(outcomes)
+
+
+def same_view_escalation(question: Question, view: str) -> Outcome:
+    """Call samples of one view, stopping once one answer has two votes, over every order."""
+    outcomes = []
+    for order in permutations(question.calls[view]):
+        used = order[: first_agreement([call.answer for call in order])]
+        outcomes.append(scored(question, used))
+    return mean_outcome(outcomes)
+
+
+def policies(views: Sequence[str], samples: int) -> dict[str, Callable[[Question], Outcome]]:
+    """Every replayed policy by name; the first is one call to the original view."""
+    others = [view for view in views if view != ORIGINAL]
+    named: dict[str, Callable[[Question], Outcome]] = {}
+    for view in views:
+        for size in range(1, samples + 1):
+            named[f"{view} x{size}"] = partial(same_view_vote, view=view, size=size)
+    for size in range(2, len(views) + 1):
+        for chosen in combinations(views, size):
+            named["vote " + "+".join(chosen)] = partial(view_vote, views=chosen)
+    for view in views:
+        named[f"{view} until agreement"] = partial(same_view_escalation, view=view)
+    for order in permutations(others):
+        named["original then " + ">".join(order) + " until agreement"] = partial(escalation, views=(ORIGINAL, *order))
+    return named
+
+
+def ceilings(questions: list[Question]) -> dict[str, float]:
+    result = {
+        view: fmean(float(any(c.answer == q.gold for c in q.calls[view])) for q in questions)
+        for view in questions[0].calls
+    }
+    result["any view"] = fmean(
+        float(any(c.answer == q.gold for calls in q.calls.values() for c in calls)) for q in questions
+    )
+    return result
+
+
+def load_questions(cfg: dict[str, Any], table: Path) -> list[Question]:
+    calls: dict[str, dict[str, list[Call]]] = defaultdict(lambda: defaultdict(list))
+    with table.open(newline="") as stream:
+        for row in csv.DictReader(stream):
+            calls[row["mmmu_id"]][row["view"]].append(Call(row["answer"], float(Decimal(row["cost_usd"] or 0))))
+    gold: dict[str, str] = {}
+    for part in cfg["questions"]:
+        source = Source(part["dataset"], part["revision"])
+        ids = [mmmu_id for mmmu_id in calls if mmmu_id.startswith(part["split"] + "_")]
+        gold |= {mmmu_id: row["answer"] for mmmu_id, row in source.rows(ids).items()}
+    expected = cfg["execution"]["samples"]
+    complete = [i for i, views in calls.items() if all(len(views[v]) == expected for v in cfg["views"]["names"])]
+    if len(complete) < len(calls):
+        LOGGER.warning("%d of %d questions lack some calls and are left out.", len(calls) - len(complete), len(calls))
+    return [
+        Question(i, gold[i], {view: tuple(calls[i][view]) for view in cfg["views"]["names"]}) for i in sorted(complete)
+    ]
+
+
+def analyze(questions: list[Question], cfg: dict[str, Any], analysis: dict[str, Any]) -> dict[str, Any]:
+    named = policies(cfg["views"]["names"], cfg["execution"]["samples"])
+    per_question = {name: [policy(q) for q in questions] for name, policy in named.items()}
+    reference = [o.accuracy for o in per_question[f"{ORIGINAL} x1"]]
+    rows = {}
+    for name, outcomes in per_question.items():
+        diffs = [o.accuracy - r for o, r in zip(outcomes, reference, strict=True)]
+        low, high = paired_interval(diffs, analysis["bootstrap_samples"], analysis["bootstrap_seed"])
+        rows[name] = {
+            "accuracy": fmean(o.accuracy for o in outcomes),
+            "calls_per_question": fmean(o.calls for o in outcomes),
+            "cost_per_question_usd": fmean(o.cost for o in outcomes),
+            "gain_over_one_original_call": fmean(diffs),
+            "gain_95ci": [low, high],
+        }
+    return {"questions": len(questions), "ceilings": ceilings(questions), "policies": rows}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Replay policies on the answer bank.")
+    parser.add_argument("config", type=Path, help="the answer bank configuration")
+    parser.add_argument("table", type=Path, help="the bank's calls.csv")
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--bootstrap-samples", type=int, default=10000)
+    parser.add_argument("--bootstrap-seed", type=int, default=20261205)
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    cfg = tomllib.loads(args.config.read_text())
+    analysis = {"bootstrap_samples": args.bootstrap_samples, "bootstrap_seed": args.bootstrap_seed}
+    summary = analyze(load_questions(cfg, args.table), cfg, analysis)
+    args.output.write_text(json.dumps(summary, indent=2) + "\n")
+    for name, row in sorted(summary["policies"].items(), key=lambda item: item[1]["cost_per_question_usd"]):
+        LOGGER.info(
+            "%-50s %6.2f%% %5.2f calls $%.5f %+6.2f pp",
+            name,
+            100 * row["accuracy"],
+            row["calls_per_question"],
+            row["cost_per_question_usd"],
+            100 * row["gain_over_one_original_call"],
+        )
+
+
+if __name__ == "__main__":
+    main()

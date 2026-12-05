@@ -1,0 +1,234 @@
+from __future__ import annotations
+
+import asyncio
+import base64
+import io
+import json
+from collections import Counter
+from decimal import Decimal
+from typing import TYPE_CHECKING, Any
+
+import pytest
+import screamingface as sf
+from PIL import Image
+from scripts.run_answer_bank import (
+    Ledger,
+    Question,
+    Task,
+    chat_messages,
+    extract_answer,
+    model_url4,
+    run_task,
+    schedule,
+    summarize,
+    view_parts,
+)
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+VIEWS = {"reduced_max_edge": 512, "crop_fraction": 0.6}
+CFG: dict[str, Any] = {
+    "model": "openrouter/google/gemini-3-flash-preview",
+    "instruction": "Answer it.",
+    "params": {"web_search": False, "temperature": 0.7, "max_tokens": 4096},
+    "views": VIEWS,
+    "answer_pattern": r"\bANSWER:\s*([A-J])\b",
+    "execution": {
+        "use_cache": False,
+        "timeout_s": 10,
+        "attempts": 3,
+        "retry_backoff_s": 0,
+        "max_failures_in_row": 2,
+    },
+}
+
+
+def png(size: tuple[int, int]) -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", size, (90, 40, 160)).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def size(part: bytes | str) -> tuple[int, int]:
+    assert isinstance(part, bytes)
+    return Image.open(io.BytesIO(part)).size
+
+
+def test_original_view_sends_benchmark_images_unchanged() -> None:
+    images = (png((800, 600)), png((300, 300)))
+
+    assert view_parts(images, "original", VIEWS) == list(images)
+
+
+def test_reduced_view_fits_each_image_within_its_edge() -> None:
+    parts = view_parts((png((1024, 768)), png((300, 200))), "reduced", VIEWS)
+
+    assert [size(part) for part in parts] == [(512, 384), (300, 200)]
+
+
+def test_center_view_adds_a_labelled_crop_per_image_after_the_originals() -> None:
+    images = (png((1000, 500)), png((200, 400)))
+
+    parts = view_parts(images, "center", VIEWS)
+
+    assert parts[:2] == list(images)
+    assert parts[2] == "Detail of <image 1>: the center, 60% of its width and height."
+    assert [size(parts[3]), size(parts[5])] == [(600, 300), (120, 240)]
+    assert parts[4] == "Detail of <image 2>: the center, 60% of its width and height."
+
+
+@pytest.mark.parametrize(
+    ("image", "sides", "tile"),
+    [((1000, 500), ["left", "right"], (600, 500)), ((400, 1000), ["top", "bottom"], (400, 600))],
+)
+def test_tiles_view_adds_two_tiles_along_the_long_side(
+    image: tuple[int, int], sides: list[str], tile: tuple[int, int]
+) -> None:
+    parts = view_parts((png(image),), "tiles", VIEWS)
+
+    assert [parts[1], parts[3]] == [f"Detail of <image 1>: the {side} 60% of its long side." for side in sides]
+    assert [size(parts[2]), size(parts[4])] == [tile, tile]
+
+
+def test_rejects_unknown_view() -> None:
+    with pytest.raises(ValueError, match="Unknown view"):
+        view_parts((png((10, 10)),), "rotated", VIEWS)
+
+
+def test_message_keeps_parts_in_order_before_the_question() -> None:
+    image = png((10, 10))
+
+    [message] = chat_messages([image, "label"], "question")
+
+    url = message["content"][0]["image_url"]["url"]
+    assert url == "data:image/png;base64," + base64.b64encode(image).decode()
+    assert [part.get("text") for part in message["content"][1:]] == ["label", "question"]
+
+
+def test_model_text_turns_search_off_and_carries_the_seed() -> None:
+    assert model_url4(CFG, 3) == (
+        "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0.7"
+        "&max_tokens=4096&seed=3&q=($input)!'Answer it.')!'$model_1'"
+    )
+
+
+@pytest.mark.parametrize(("text", "letter"), [("ANSWER: b then ANSWER: C", "C"), ("no letter", "")])
+def test_extracts_last_answer_letter(text: str, letter: str) -> None:
+    assert extract_answer(text, CFG["answer_pattern"]) == letter
+
+
+def question(mmmu_id: str = "dev_Art_1") -> Question:
+    return Question(mmmu_id, "A", "Which?", (png((40, 20)),))
+
+
+def test_schedule_covers_every_call_in_a_fixed_order() -> None:
+    questions = [question("dev_Art_1"), question("dev_Art_2")]
+
+    tasks = schedule(questions, ["original", "tiles"], samples=2, seed="s")
+
+    assert len({task.key for task in tasks}) == 8
+    assert tasks == schedule(questions, ["original", "tiles"], samples=2, seed="s")
+    assert tasks != schedule(questions, ["original", "tiles"], samples=2, seed="other")
+
+
+class FakeCompletions:
+    def __init__(self, outcomes: list[str | None]) -> None:
+        self.outcomes = outcomes
+        self.models: list[str] = []
+
+    async def create(self, *, model: sf.Url4, **_: object) -> object:
+        self.models.append(str(model))
+        answer = self.outcomes.pop(0)
+        if answer is None:
+            message = "lost"
+            raise sf.ExecutionError(message, code="inference_outcome_unknown", trace_id="t")
+        return FakeReply(answer)
+
+
+class FakeReply:
+    def __init__(self, answer: str) -> None:
+        self.answer = answer
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "choices": [{"message": {"content": f"ANSWER: {self.answer}"}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            "screamingface": {"cost_usd": "0.002", "trace_id": "abc"},
+        }
+
+
+class FakeClient:
+    def __init__(self, outcomes: list[str | None]) -> None:
+        self.completions = FakeCompletions(outcomes)
+        self.chat = self
+
+
+def run_one(
+    tmp_path: Path, outcomes: list[str | None], budget: str = "1", cfg: dict[str, Any] = CFG
+) -> tuple[Ledger, list[dict[str, Any]]]:
+    ledger = Ledger(tmp_path / "calls.jsonl", Decimal(budget), Decimal(), Counter())
+    client: Any = FakeClient(outcomes)
+    asyncio.run(run_task(client, Task(question(), "original", 1), cfg, ledger, asyncio.Semaphore(1)))
+    lines = (tmp_path / "calls.jsonl").read_text().splitlines() if ledger.recorded else []
+    return ledger, [json.loads(line) for line in lines]
+
+
+def test_retries_a_failed_call_and_keeps_every_attempt(tmp_path: Path) -> None:
+    ledger, records = run_one(tmp_path, [None, "B"])
+
+    assert [(record["attempt"], "error" in record) for record in records] == [(1, True), (2, False)]
+    assert ledger.spent == Decimal("0.002")
+
+
+def test_gives_up_after_the_attempt_limit(tmp_path: Path) -> None:
+    patient = CFG | {"execution": CFG["execution"] | {"max_failures_in_row": 10}}
+
+    _, records = run_one(tmp_path, [None, None, None, "B"], cfg=patient)
+
+    assert [record["error"]["code"] for record in records] == ["inference_outcome_unknown"] * 3
+
+
+def test_makes_no_call_once_the_budget_is_spent(tmp_path: Path) -> None:
+    ledger, records = run_one(tmp_path, ["B"], budget="0")
+
+    assert (ledger.done, records) == (1, [])
+
+
+def test_summary_tables_answered_calls_only(tmp_path: Path) -> None:
+    run_one(tmp_path, [None, "D"])
+
+    summary = summarize(CFG, tmp_path)
+
+    rows = (tmp_path / "calls.csv").read_text().splitlines()
+    assert rows[1].startswith("dev_Art_1,original,1,2,D,stop,10,5,0.002,")
+    assert summary["failed_attempts"] == {"inference_outcome_unknown": 1}
+    assert (summary["answered_calls"], summary["cost_usd"]) == (1, "0.002")
+
+
+def test_stops_the_run_after_too_many_failures_in_a_row(tmp_path: Path) -> None:
+    with pytest.raises(RuntimeError, match="2 calls failed in a row"):
+        run_one(tmp_path, [None, None, "B"])
+
+
+def test_a_rerun_numbers_attempts_after_the_recorded_ones(tmp_path: Path) -> None:
+    ledger = Ledger(tmp_path / "calls.jsonl", Decimal(1), Decimal(), Counter({("dev_Art_1", "original", 1): 3}))
+    client: Any = FakeClient(["B"])
+
+    asyncio.run(run_task(client, Task(question(), "original", 1), CFG, ledger, asyncio.Semaphore(1)))
+
+    assert json.loads((tmp_path / "calls.jsonl").read_text())["attempt"] == 4
+
+
+def test_lets_an_expired_sign_in_stop_the_run(tmp_path: Path) -> None:
+    class Expired(FakeCompletions):
+        async def create(self, **_: object) -> object:
+            message = "expired"
+            raise sf.AuthenticationError(message)
+
+    client: Any = FakeClient([])
+    client.completions = Expired([])
+    ledger = Ledger(tmp_path / "calls.jsonl", Decimal(1), Decimal(), Counter())
+
+    with pytest.raises(sf.AuthenticationError):
+        asyncio.run(run_task(client, Task(question(), "original", 1), CFG, ledger, asyncio.Semaphore(1)))
