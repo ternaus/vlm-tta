@@ -4,7 +4,7 @@
 
 The full validation run hit its 1,024-token cap on 15 of 847 cases, and the grader extracted no answer choice on those cases. Raising the cap to 4,096 tests whether the model can finish and provide a choice for each of those 15 cases.
 
-The retry selects only the case IDs with `finish_reason=length` in the [baseline report](results/mmmu-validation-gemini-flash-gcp-2026-11-15/report.json). It uses the same hosted benchmark revision, images, prompt, model, temperature, grader, and cache policy. It requests a separate capture. The baseline remains the record of the original 847-case run.
+The retry selects only the case IDs with `finish_reason=length` in the [baseline report](https://github.com/ternaus/vlm-tta/releases/download/experiment-artifacts/mmmu-validation-gemini-flash-gcp-2026-11-15-report.json). It uses the same hosted benchmark revision, images, prompt, model, temperature, grader, and cache policy. It requests a separate capture. The baseline remains the record of the original 847-case run.
 
 The baseline logged 19,140 input tokens across the 15 truncated requests. At the rates implied by its reported cost, the same input and the maximum 61,440 output tokens would cost about USD 0.194 in inference. The planning budget is USD 0.25.
 

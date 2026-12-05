@@ -85,3 +85,5 @@ repos:
     hooks:
       - id: codespell
         additional_dependencies: ["tomli>=2.4.1"]
+        # Recorded model output stays verbatim.
+        exclude: ^experiments/results/
