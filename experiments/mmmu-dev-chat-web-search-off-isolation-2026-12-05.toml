@@ -1,0 +1,93 @@
+name = "mmmu-dev-chat-web-search-off-isolation-2026-12-05"
+purpose = "find which request feature made web_search=false chat calls lose their connection"
+engine = "https://fusion.screamingface.ai"
+sdk_version = "0.1.19"
+model = "openrouter/google/gemini-3-flash-preview"
+instructions = "Report the number of images actually attached to this request. Then, for each attached image in the order received, report how many complete faces are visible and describe the main background and clothing near each complete face. Finally answer the multiple-choice question with ANSWER: X."
+
+[dataset]
+id = "MMMU/MMMU"
+revision = "876ce5cb130f7f7e290ce4d9984357737d4db5cf"
+split = "dev"
+case_id = "dev_Art_2"
+
+[images]
+max_edge = 1024
+resize = "longest edge at most 1024 px, Lanczos"
+format = "JPEG"
+jpeg_quality = 65
+jpeg_optimize = true
+tile_long_axis_fraction = 0.6
+order = ["original", "left", "right"]
+expected_sha256 = ["9cdce5136666f4065eac7fd24ad2d19a32a88c109fdbdaf5201f5a19c29fae7d", "1bec372994d7c8659c587cbee2dd84631f1c27aa1c8c40e3fc17e8fe138cc618", "db2b1dfdc3ef01f96b40316feb2d8b8189745cc45ec25dcfb0fd387d4ce4831c"]
+
+[execution]
+transport = "SDK chat.completions with URL4 model text and inline data: URI JPEG parts"
+use_cache = false
+max_retries = 0
+timeout_s = 180
+planning_budget_usd = 0.10
+
+# Each call names the views it sends and a prompt: `mmmu` is the instructions with the case
+# question and options, any other text is sent as is. The original series sent the two
+# text-only calls as a plain string message; this script sends one text part.
+
+[[calls]]
+name = "text-only-search-off"
+views = []
+prompt = "Reply with the single word: ready"
+model_url4 = "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=64&q=($input)!'Answer the request.')!'$model_1'"
+
+[[calls]]
+name = "text-only-default"
+views = []
+prompt = "Reply with the single word: ready"
+model_url4 = "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?temperature=0&max_tokens=64&q=($input)!'Answer the request.')!'$model_1'"
+
+[[calls]]
+name = "one-image-short-prompt"
+views = ["original"]
+prompt = "How many complete faces are visible in this image? Reply in one sentence."
+model_url4 = "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=256&q=($input)!'Answer the request.')!'$model_1'"
+
+[[calls]]
+name = "three-images-short-prompt"
+views = ["original", "left", "right"]
+prompt = "How many complete faces are visible in each image? Reply in one sentence."
+model_url4 = "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=256&q=($input)!'Answer the request.')!'$model_1'"
+
+[[calls]]
+name = "one-image-full-prompt"
+views = ["original"]
+prompt = "mmmu"
+model_url4 = "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=1024&q=($input)!'Answer the request.')!'$model_1'"
+
+[[calls]]
+name = "three-images-full-prompt"
+views = ["original", "left", "right"]
+prompt = "mmmu"
+model_url4 = "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=1024&q=($input)!'Answer the request.')!'$model_1'"
+
+[[calls]]
+name = "compiled-without-recipe-metadata"
+views = ["original", "left", "right"]
+prompt = "mmmu"
+model_url4 = "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=1024&q=($input)!'Answer the request accurately and completely. Follow every instruction and formatting constraint in the request.')!'$model_1'"
+
+[[calls]]
+name = "compiled-with-recipe-metadata-text-only"
+views = []
+prompt = "How many complete faces are visible in each image? Reply in one sentence."
+model_url4 = "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=1024&q=($input)!'Answer the request accurately and completely. Follow every instruction and formatting constraint in the request.', _sf_recipe:0.0:'{\"recipe\":{\"binding\":\"model_1\",\"kind\":\"model\",\"name\":\"gemini-3-flash-preview\",\"named\":false,\"role\":\"model\"},\"schema\":\"screamingface.recipe.v1\"}')!'$model_1'"
+
+[[calls]]
+name = "compiled-with-recipe-metadata-one-image"
+views = ["original"]
+prompt = "How many complete faces are visible in each image? Reply in one sentence."
+model_url4 = "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=1024&q=($input)!'Answer the request accurately and completely. Follow every instruction and formatting constraint in the request.', _sf_recipe:0.0:'{\"recipe\":{\"binding\":\"model_1\",\"kind\":\"model\",\"name\":\"gemini-3-flash-preview\",\"named\":false,\"role\":\"model\"},\"schema\":\"screamingface.recipe.v1\"}')!'$model_1'"
+
+[[calls]]
+name = "exact-failing-control-repeat"
+views = ["original", "left", "right"]
+prompt = "mmmu"
+model_url4 = "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=1024&q=($input)!'Answer the request accurately and completely. Follow every instruction and formatting constraint in the request.', _sf_recipe:0.0:'{\"recipe\":{\"binding\":\"model_1\",\"kind\":\"model\",\"name\":\"gemini-3-flash-preview\",\"named\":false,\"role\":\"model\"},\"schema\":\"screamingface.recipe.v1\"}')!'$model_1'"

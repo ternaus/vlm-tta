@@ -1,0 +1,27 @@
+{
+  "benchmark": "inspect-mmmu_multiple_choice",
+  "revision": "5b008891134ef4c1",
+  "requested_cases": 847,
+  "observed_provider_calls": 826,
+  "observed_cache_statuses": {
+    "bypass": 826
+  },
+  "observed_finish_reasons": {
+    "stop": 807,
+    "length": 19
+  },
+  "observed_input_tokens": 1126746,
+  "observed_output_tokens": 225781,
+  "observed_provider_median_seconds": 2.659,
+  "observed_provider_p95_seconds": 5.663,
+  "observed_first_provider_start_utc": "2026-11-13T08:18:57.432095+00:00",
+  "observed_last_provider_completion_utc": "2026-11-13T09:01:21.810622+00:00",
+  "estimated_observed_usage_usd_at_public_standard_rates": "1.240716",
+  "actual_cost_usd": null,
+  "accuracy": null,
+  "capture_requested": true,
+  "capture_status": null,
+  "pinned_cache": null,
+  "error": "run_result_lost",
+  "sdk_recoverable_reports_found": 0
+}

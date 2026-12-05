@@ -1,0 +1,12 @@
+{
+  "answer": "ready",
+  "usage": {
+    "prompt_tokens": 11,
+    "completion_tokens": 1,
+    "total_tokens": 12
+  },
+  "cost_usd": "0.0000085",
+  "trace_id": "e7acc87f03f251532348805040ad73c8",
+  "wall_seconds": 2.137,
+  "url4": "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=64&q=($input)!'Answer the request.')!'$model_1'"
+}

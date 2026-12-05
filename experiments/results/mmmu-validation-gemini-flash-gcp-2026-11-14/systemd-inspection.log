@@ -1,0 +1,13 @@
+Result=timeout
+ExecMainStatus=15
+ActiveState=failed
+SubState=failed
+ActiveEnterTimestamp=Sat 2026-11-14 00:37:58 UTC
+InactiveEnterTimestamp=Sat 2026-11-14 06:37:58 UTC
+2026-11-14T00:37:58+00:00 vlm-tta-mmmu-val-20261114 systemd[1]: Started vlm-tta-mmmu-validation-retry.service - /bin/bash -c "set -eu; umask 077; IFS= read -r SCREAMINGFACE_ACCESS_TOKEN < \"\$1\"; rm -f \"\$1\"; export SCREAMINGFACE_ACCESS_TOKEN; exec .venv/bin/python -u scripts/run_mmmu_validation.py experiments/mmmu-validation-gemini-flash-gcp-2026-11-14.toml results-attempt-2" runner /dev/shm/vlm-tta-token.P1M84uCd.
+2026-11-14T00:37:59+00:00 vlm-tta-mmmu-val-20261114 bash[1176]: Complete sign-in with the grant account if prompted.
+2026-11-14T00:38:00+00:00 vlm-tta-mmmu-val-20261114 bash[1176]: Submitting 847 hosted cases with capture enabled.
+2026-11-14T00:43:11+00:00 vlm-tta-mmmu-val-20261114 bash[1176]: SF Engine notice: the runner service is at capacity; your run is queued and has not started yet
+2026-11-14T06:37:58+00:00 vlm-tta-mmmu-val-20261114 systemd[1]: vlm-tta-mmmu-validation-retry.service: Service reached runtime time limit. Stopping.
+2026-11-14T06:37:58+00:00 vlm-tta-mmmu-val-20261114 systemd[1]: vlm-tta-mmmu-validation-retry.service: Failed with result 'timeout'.
+2026-11-14T06:37:58+00:00 vlm-tta-mmmu-val-20261114 systemd[1]: vlm-tta-mmmu-validation-retry.service: Consumed 2.393s CPU time, 45.0M memory peak, 0B memory swap peak.

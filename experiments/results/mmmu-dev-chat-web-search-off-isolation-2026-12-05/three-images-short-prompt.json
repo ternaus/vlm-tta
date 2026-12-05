@@ -1,0 +1,27 @@
+{
+  "images": [
+    {
+      "bytes": 53851,
+      "sha256": "9cdce5136666f4065eac7fd24ad2d19a32a88c109fdbdaf5201f5a19c29fae7d"
+    },
+    {
+      "bytes": 36213,
+      "sha256": "1bec372994d7c8659c587cbee2dd84631f1c27aa1c8c40e3fc17e8fe138cc618"
+    },
+    {
+      "bytes": 26362,
+      "sha256": "db2b1dfdc3ef01f96b40316feb2d8b8189745cc45ec25dcfb0fd387d4ce4831c"
+    }
+  ],
+  "prompt": "How many complete faces are visible in each image? Reply in one sentence.",
+  "url4": "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=256&q=($input)!'Answer the request.')!'$model_1'",
+  "answer": "There is one complete face visible in each of the three images.",
+  "usage": {
+    "prompt_tokens": 3343,
+    "completion_tokens": 13,
+    "total_tokens": 3356
+  },
+  "cost_usd": "0.0017105",
+  "trace_id": "0e01080079fd0d527aefabdcc7eb3a6d",
+  "wall_seconds": 3.942
+}

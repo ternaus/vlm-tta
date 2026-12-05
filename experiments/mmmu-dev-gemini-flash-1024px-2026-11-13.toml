@@ -1,0 +1,36 @@
+name = "mmmu-dev-gemini-flash-1024px-2026-11-13"
+baseline = "mmmu-dev-single-pass-gemini-flash-full-2026-11-13"
+project_revision = "3f9b3116c80271fdc760dc8ff29211910f6c55b9"
+engine_source_inspected = "bc951ce61e3ecf72bae3c2954c1c41eb319992f4"
+model = "google/gemini-3-flash-preview"
+
+[dataset]
+repository = "MMMU/MMMU"
+revision = "876ce5cb130f7f7e290ce4d9984357737d4db5cf"
+split = "dev"
+questions = 141
+images = 149
+
+[images]
+max_long_edge_px = 1024
+allow_upscale = false
+format = "JPEG"
+quality = 65
+optimize = true
+resampling = "LANCZOS"
+pillow_version = "13.0.0"
+pyarrow_version = "26.0.1"
+
+[generation]
+temperature = 0
+max_tokens = 1024
+web_search = false
+calls_per_question = 1
+instruction = "Answer the multiple-choice question using the image. End with ANSWER: X, where X is the letter of the correct option."
+
+[transport]
+engine = "https://fusion.screamingface.ai"
+input = "https_json"
+payload_limit_bytes = 1048576
+httpx_version = "0.28.1"
+screamingface_version = "0.1.12"

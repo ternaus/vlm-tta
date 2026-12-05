@@ -1,0 +1,29 @@
+{
+  "case_id": "dev_Art_2",
+  "engine": "https://fusion.screamingface.ai",
+  "model": "openrouter/google/gemini-3-flash-preview",
+  "dataset_revision": "876ce5cb130f7f7e290ce4d9984357737d4db5cf",
+  "images": [
+    {
+      "role": "original",
+      "bytes": 53851,
+      "sha256": "9cdce5136666f4065eac7fd24ad2d19a32a88c109fdbdaf5201f5a19c29fae7d"
+    },
+    {
+      "role": "left",
+      "bytes": 36213,
+      "sha256": "1bec372994d7c8659c587cbee2dd84631f1c27aa1c8c40e3fc17e8fe138cc618"
+    },
+    {
+      "role": "right",
+      "bytes": 26362,
+      "sha256": "db2b1dfdc3ef01f96b40316feb2d8b8189745cc45ec25dcfb0fd387d4ce4831c"
+    }
+  ],
+  "source_fetches": [],
+  "client_verification_attempts": {
+    "ConnectError": 232
+  },
+  "error": "quick_tunnel_verification_timeout",
+  "url4_requests_submitted": 0
+}

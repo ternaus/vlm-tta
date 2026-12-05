@@ -1,0 +1,16 @@
+{
+  "web_search_false": {
+    "error": "internal_error",
+    "trace_id": "99fefd74a545478a0032faa1c411458c",
+    "cause": "None",
+    "wall_seconds": 1.35,
+    "url4": "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=64)!'$model_1'"
+  },
+  "default": {
+    "error": "internal_error",
+    "trace_id": "43c6440142b8d14ed1c72e155a100a8a",
+    "cause": "None",
+    "wall_seconds": 1.483,
+    "url4": "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?temperature=0&max_tokens=64)!'$model_1'"
+  }
+}

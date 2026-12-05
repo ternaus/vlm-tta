@@ -1,0 +1,7 @@
+name = "mmmu-dev-three-image-grant-probe-https-2026-11-17"
+base_config = "mmmu-dev-three-image-grant-probe-2026-11-17.toml"
+
+[execution]
+transport = "native URL4 HTTPS attachments with explicit image/jpeg source annotations"
+max_model_calls = 1
+planning_budget_usd = 0.03

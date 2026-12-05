@@ -1,0 +1,14 @@
+{
+  "image_bytes": 53851,
+  "image_sha256": "9cdce5136666f4065eac7fd24ad2d19a32a88c109fdbdaf5201f5a19c29fae7d",
+  "url4": "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=256&q=($input)!'Answer the request.')!'$model_1'",
+  "answer": "There are two complete faces visible in this image.",
+  "usage": {
+    "prompt_tokens": 1123,
+    "completion_tokens": 10,
+    "total_tokens": 1133
+  },
+  "cost_usd": "0.0005915",
+  "trace_id": "86fb30d9859bbf1136ff1a3243b0f70e",
+  "wall_seconds": 2.752
+}

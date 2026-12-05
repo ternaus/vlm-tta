@@ -1,0 +1,24 @@
+{
+  "id": "dev_Art_Theory_4",
+  "gold": "B",
+  "images": [
+    {
+      "index": 1,
+      "source_size": [
+        967,
+        1189
+      ],
+      "sent_size": [
+        833,
+        1024
+      ],
+      "sha256": "fe124f9af95464d3b872d27fa8edd8bf42977695c454243d62e6b2858eda6683"
+    }
+  ],
+  "payload_sha256": "3c54def17d2a7324300649dbf37107c7266d9f0926cc82411d65f827022663a0",
+  "provider_spans": [],
+  "error": "resolution_failed",
+  "trace_id": null,
+  "seconds": 1332.2521483330056,
+  "https_fetch_observed": false
+}

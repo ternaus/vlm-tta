@@ -1,0 +1,28 @@
+name = "mmmu-dev-three-image-grant-probe-2026-11-17"
+engine = "https://fusion.screamingface.ai"
+sdk_version = "0.1.12"
+model = "openrouter/google/gemini-3-flash-preview"
+attachment_connector_revision = "97ec4183ce550882ee93fc00308a6b2986b696b0"
+instructions = "Report the number of images actually attached to this request. Then, for each attached image in the order received, report how many complete faces are visible and describe the main background and clothing near each complete face. Finally answer the multiple-choice question with ANSWER: X."
+
+[dataset]
+id = "MMMU/MMMU"
+revision = "876ce5cb130f7f7e290ce4d9984357737d4db5cf"
+split = "dev"
+case_id = "dev_Art_2"
+
+[images]
+resize = "longest edge at most 1024 px, Lanczos"
+format = "JPEG"
+jpeg_quality = 65
+tile_long_axis_fraction = 0.60
+order = ["original", "left", "right"]
+
+[execution]
+transport = "run-scoped SHA-256 blob PUTs followed by a synchronous URL4 request"
+web_search = false
+temperature = 0
+max_tokens = 1024
+use_cache = false
+max_model_calls = 1
+planning_budget_usd = 0.03

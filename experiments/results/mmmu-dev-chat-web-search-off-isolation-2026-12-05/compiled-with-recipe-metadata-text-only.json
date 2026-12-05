@@ -1,0 +1,14 @@
+{
+  "images": [],
+  "prompt": "How many complete faces are visible in each image? Reply in one sentence.",
+  "url4": "(model_1:0.0:/openrouter/google/gemini-3-flash-preview?web_search=false&temperature=0&max_tokens=1024&q=($input)!'Answer the request accurately and completely. Follow every instruction and formatting constraint in the request.', _sf_recipe:0.0:'{\"recipe\":{\"binding\":\"model_1\",\"kind\":\"model\",\"name\":\"gemini-3-flash-preview\",\"named\":false,\"role\":\"model\"},\"schema\":\"screamingface.recipe.v1\"}')!'$model_1'",
+  "answer": "Please provide the images you are referring to so that I can count the number of complete faces visible in each one.",
+  "usage": {
+    "prompt_tokens": 32,
+    "completion_tokens": 23,
+    "total_tokens": 55
+  },
+  "cost_usd": "0.000085",
+  "trace_id": "76bd9dcd4354b33fa6ab09e9c1def957",
+  "wall_seconds": 2.728
+}

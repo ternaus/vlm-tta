@@ -1,0 +1,20 @@
+name = "mmmu-validation-dev-holdout-split-2026-12-04"
+
+[benchmark]
+id = "inspect-mmmu_multiple_choice"
+revision = "5b008891134ef4c1"
+dataset_revision = "171b0ef74cd1704464e6940860968009d8cdd59a"
+case_count = 847
+
+[metadata]
+dataset = "MMMU/MMMU"
+# Subject names come from the Hugging Face dataset viewer, which serves this revision.
+revision = "876ce5cb130f7f7e290ce4d9984357737d4db5cf"
+
+[inputs]
+single_pass_report = "experiments/results/mmmu-validation-gemini-flash-gcp-2026-11-15/report.json"
+vote_answers = "experiments/results/mmmu-validation-gemini-flash-same-image-vote-2026-11-17-gcp-after-update/answers.csv"
+
+[split]
+seed = "mmmu-validation-dev-holdout-split-2026-12-04"
+development_cases = 282

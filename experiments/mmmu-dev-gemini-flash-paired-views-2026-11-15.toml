@@ -1,0 +1,50 @@
+name = "mmmu-dev-gemini-flash-paired-views-2026-11-15"
+source_base = "3f9b3116c80271fdc760dc8ff29211910f6c55b9"
+engine = "https://fusion.screamingface.ai"
+screamingface_version = "0.1.12"
+model = "openrouter/google/gemini-3-flash-preview"
+prompt = "Answer the multiple-choice question using the image. End with ANSWER: X, where X is the letter of the correct option."
+
+[dataset]
+id = "MMMU/MMMU"
+revision = "876ce5cb130f7f7e290ce4d9984357737d4db5cf"
+split = "dev"
+selector = "multiple-choice with at least one image, all 30 subjects"
+case_count = 141
+image_count = 149
+sorted_case_ids_sha256 = "8475858a4a1a444583d6154c111f58e01fa62f0c68c15465ac1c647667431015"
+
+[images]
+source_max_long_edge_px = 1024
+reduced_max_long_edge_px = 512
+resize = "aspect-preserving Lanczos, no upscaling"
+format = "JPEG"
+jpeg_quality = 65
+jpeg_optimize = true
+center_crop_side_fraction = 0.60
+tile_long_axis_fraction = 0.60
+tile_overlap_fraction = 0.20
+tiles_per_image = 2
+
+[params]
+temperature = 0.7
+max_tokens = 4096
+web_search = false
+
+[arms]
+resampling = ["original", "original", "original", "original"]
+visual_tta = ["original", "reduced", "original_plus_center_crop", "original_plus_two_tiles"]
+
+[scoring]
+answer = "last ANSWER: X if X is an offered letter"
+vote = "most votes among valid answers"
+tie = "first scheduled answer whose letter is tied for the lead"
+no_valid_answer = "incorrect"
+
+[execution]
+use_cache = false
+independent_calls = true
+calls_per_arm = 564
+arm_parallelism = 4
+arm_order = "alternate by sorted case ID position"
+grant_planning_budget_usd = 20
