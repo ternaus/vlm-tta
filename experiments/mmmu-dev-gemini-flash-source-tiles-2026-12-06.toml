@@ -1,0 +1,51 @@
+name = "mmmu-dev-gemini-flash-source-tiles-2026-12-06"
+purpose = "four answers to the full-resolution source and to tiles cut from it, on the development questions whose image the benchmark shrank"
+engine = "https://fusion.screamingface.ai"
+sdk_version = "0.1.19"
+model = "openrouter/google/gemini-3-flash-preview"
+# The model prompt of the published four-call vote; the question text follows in the message.
+instruction = "Answer the multiple-choice question using the image. End with ANSWER: X, where X is the letter of the correct option."
+answer_pattern = '\bANSWER:\s*([A-J])\b'
+# SHA-256 of the sorted MMMU IDs of both parts, one per line with a final newline.
+sorted_ids_sha256 = "b86e7666aa0a6c025188c94d9f63094a95743cfb7949a63e7aab509f44addc95"
+# Only the questions with an image larger than 1,024 px; the hash covers the selected IDs.
+question_filter = "source_larger_than_benchmark"
+
+[params]
+web_search = false
+temperature = 0.7
+max_tokens = 4096
+
+# All 141 image-bearing multiple-choice questions of MMMU dev.
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "876ce5cb130f7f7e290ce4d9984357737d4db5cf"
+split = "dev"
+
+# The 282 development questions of the hosted validation benchmark, revision 5b008891134ef4c1.
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "171b0ef74cd1704464e6940860968009d8cdd59a"
+split = "validation"
+split_cases = "experiments/results/mmmu-validation-dev-holdout-split-2026-12-04/cases.csv"
+
+[views]
+# Cut from the full-resolution source images, which the benchmark shrank to 1,024 px.
+names = ["source_whole", "source_tiles"]
+source_max_edge = 3072
+tile_max_edge = 2048
+crop_fraction = 0.6
+format = "PNG"
+# The chat route refuses requests above some size between 6.3 and 11 MB. Edges shrink by 15% steps until a request fits.
+max_request_bytes = 6000000
+
+[execution]
+samples = 4
+concurrency = 16
+timeout_s = 240
+attempts = 3
+retry_backoff_s = 20
+max_failures_in_row = 16
+use_cache = false
+budget_usd = 10
+order_seed = "mmmu-dev-gemini-flash-source-tiles-2026-12-06"
