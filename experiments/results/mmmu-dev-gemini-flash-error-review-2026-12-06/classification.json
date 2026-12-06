@@ -1,0 +1,194 @@
+[
+ {
+  "id": "dev_Accounting_3",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "answer A is the consistent one; option C violates the cash-flow identity"
+ },
+ {
+  "id": "dev_Agriculture_2",
+  "cause": "perception",
+  "zoom_would_help": "unclear",
+  "note": "names two of three pathogens, misses the brown blotches"
+ },
+ {
+  "id": "dev_Agriculture_3",
+  "cause": "knowledge",
+  "zoom_would_help": "no",
+  "note": "reads gum correctly, picks gummosis over physiological stress"
+ },
+ {
+  "id": "dev_Biology_2",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "garbled hypothetical, gold follows a different reading"
+ },
+ {
+  "id": "dev_Computer_Science_4",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "figure labels the channels with and without contention, gold says same"
+ },
+ {
+  "id": "dev_Design_1",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "several options defensible"
+ },
+ {
+  "id": "dev_Diagnostics_and_Laboratory_Medicine_3",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "two options are correct in the image"
+ },
+ {
+  "id": "dev_Geography_5",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "computation matches option A, gold C implausible"
+ },
+ {
+  "id": "dev_Materials_3",
+  "cause": "knowledge",
+  "zoom_would_help": "no",
+  "note": "counts a grain boundary as a phase boundary"
+ },
+ {
+  "id": "validation_Agriculture_13",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "defensible IPM answer differs from gold"
+ },
+ {
+  "id": "validation_Agriculture_8",
+  "cause": "knowledge",
+  "zoom_would_help": "no",
+  "note": "attributes a lesion to the wrong pathogen"
+ },
+ {
+  "id": "validation_Art_Theory_16",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "option D true from the images, gold rests on the apse"
+ },
+ {
+  "id": "validation_Clinical_Medicine_2",
+  "cause": "perception",
+  "zoom_would_help": "unclear",
+  "note": "misreads atrial activity on a noisy ECG, or lacks ECG knowledge"
+ },
+ {
+  "id": "validation_Clinical_Medicine_9",
+  "cause": "perception",
+  "zoom_would_help": "unclear",
+  "note": "misses gland formation in a histology field"
+ },
+ {
+  "id": "validation_Computer_Science_11",
+  "cause": "reasoning",
+  "zoom_would_help": "no",
+  "note": "wrong criterion for the tree shape"
+ },
+ {
+  "id": "validation_Design_15",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "question refers to a second image that is missing"
+ },
+ {
+  "id": "validation_Diagnostics_and_Laboratory_Medicine_10",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "low-power sections show no diagnostic feature"
+ },
+ {
+  "id": "validation_Diagnostics_and_Laboratory_Medicine_12",
+  "cause": "knowledge",
+  "zoom_would_help": "no",
+  "note": "assumes the wrong disease"
+ },
+ {
+  "id": "validation_Diagnostics_and_Laboratory_Medicine_16",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "gold not derivable from the MRI alone"
+ },
+ {
+  "id": "validation_Diagnostics_and_Laboratory_Medicine_19",
+  "cause": "knowledge",
+  "zoom_would_help": "unclear",
+  "note": "assumes immunosuppression the stem does not give"
+ },
+ {
+  "id": "validation_Electronics_13",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "options A and C are identical"
+ },
+ {
+  "id": "validation_Energy_and_Power_4",
+  "cause": "reasoning",
+  "zoom_would_help": "no",
+  "note": "ignores the stated end state"
+ },
+ {
+  "id": "validation_Geography_10",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "option text garbled, gold conflicts with the correct reading"
+ },
+ {
+  "id": "validation_History_10",
+  "cause": "reasoning",
+  "zoom_would_help": "no",
+  "note": "reads the cartoon correctly, takes the literal action"
+ },
+ {
+  "id": "validation_Literature_28",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "gold is a genre label that does not match the question"
+ },
+ {
+  "id": "validation_Manage_4",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "gold follows from rounding the intercept first"
+ },
+ {
+  "id": "validation_Marketing_8",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "statement debatable without a y-axis scale"
+ },
+ {
+  "id": "validation_Mechanical_Engineering_7",
+  "cause": "knowledge",
+  "zoom_would_help": "no",
+  "note": "asserts a rating without computing it, options A and C identical"
+ },
+ {
+  "id": "validation_Music_11",
+  "cause": "knowledge",
+  "zoom_would_help": "no",
+  "note": "names the ornament wrongly after reading the notes right"
+ },
+ {
+  "id": "validation_Psychology_24",
+  "cause": "knowledge",
+  "zoom_would_help": "unclear",
+  "note": "takes the highlighted band for the medulla"
+ },
+ {
+  "id": "validation_Sociology_13",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "the image shows an empty office, nothing separates the options"
+ },
+ {
+  "id": "validation_Sociology_25",
+  "cause": "ambiguous",
+  "zoom_would_help": "no",
+  "note": "gold is itself a value statement"
+ }
+]

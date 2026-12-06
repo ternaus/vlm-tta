@@ -1,0 +1,208 @@
+{
+  "questions": 423,
+  "ceilings": {
+    "original": 0.8959810874704491,
+    "blind": 0.7186761229314421,
+    "any view": 0.9148936170212766
+  },
+  "policies": {
+    "original x1": {
+      "accuracy": 0.8605200945626478,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.001492100265957447,
+      "gain_over_one_original_call": 0.0,
+      "gain_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "original x2": {
+      "accuracy": 0.8605200945626478,
+      "calls_per_question": 2.0,
+      "cost_per_question_usd": 0.002984200531914894,
+      "gain_over_one_original_call": 0.0,
+      "gain_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "original x3": {
+      "accuracy": 0.8670212765957447,
+      "calls_per_question": 3.0,
+      "cost_per_question_usd": 0.00447630079787234,
+      "gain_over_one_original_call": 0.0065011820330969266,
+      "gain_95ci": [
+        0.0011820330969267137,
+        0.012017336485421592
+      ]
+    },
+    "original x4": {
+      "accuracy": 0.8693853427895981,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.005968401063829788,
+      "gain_over_one_original_call": 0.008865248226950355,
+      "gain_95ci": [
+        0.002364066193853428,
+        0.015957446808510637
+      ]
+    },
+    "blind x1": {
+      "accuracy": 0.6099290780141844,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.0007928705673758865,
+      "gain_over_one_original_call": -0.25059101654846333,
+      "gain_95ci": [
+        -0.2919621749408983,
+        -0.21097813238770707
+      ]
+    },
+    "blind x2": {
+      "accuracy": 0.6099290780141844,
+      "calls_per_question": 2.0,
+      "cost_per_question_usd": 0.001585741134751773,
+      "gain_over_one_original_call": -0.25059101654846333,
+      "gain_95ci": [
+        -0.2919621749408983,
+        -0.21097813238770707
+      ]
+    },
+    "blind x3": {
+      "accuracy": 0.6111111111111112,
+      "calls_per_question": 3.0,
+      "cost_per_question_usd": 0.0023786117021276595,
+      "gain_over_one_original_call": -0.24940898345153664,
+      "gain_95ci": [
+        -0.29334613869188336,
+        -0.20685579196217496
+      ]
+    },
+    "blind x4": {
+      "accuracy": 0.6111111111111112,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.003171482269503546,
+      "gain_over_one_original_call": -0.24940898345153664,
+      "gain_95ci": [
+        -0.29491725768321514,
+        -0.20567375886524822
+      ]
+    },
+    "vote original+blind": {
+      "accuracy": 0.8605200945626478,
+      "calls_per_question": 2.0,
+      "cost_per_question_usd": 0.002284970833333333,
+      "gain_over_one_original_call": 0.0,
+      "gain_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "original until agreement": {
+      "accuracy": 0.8693853427895981,
+      "calls_per_question": 2.0721040189125297,
+      "cost_per_question_usd": 0.003126057427107959,
+      "gain_over_one_original_call": 0.008865248226950355,
+      "gain_95ci": [
+        0.002364066193853428,
+        0.015957446808510637
+      ]
+    },
+    "blind until agreement": {
+      "accuracy": 0.6111111111111112,
+      "calls_per_question": 2.206855791962175,
+      "cost_per_question_usd": 0.0017751885342789599,
+      "gain_over_one_original_call": -0.24940898345153664,
+      "gain_95ci": [
+        -0.29491725768321514,
+        -0.20567375886524822
+      ]
+    },
+    "original then blind until agreement": {
+      "accuracy": 0.8605200945626478,
+      "calls_per_question": 2.0,
+      "cost_per_question_usd": 0.002284970833333333,
+      "gain_over_one_original_call": 0.0,
+      "gain_95ci": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "comparisons": {
+    "blind x1 vs original x1": {
+      "gain": -0.25059101654846333,
+      "gain_95ci": [
+        -0.2919621749408983,
+        -0.21097813238770707
+      ],
+      "extra_cost_usd": -0.0006992296985815604
+    },
+    "original until agreement vs original x1": {
+      "gain": 0.008865248226950355,
+      "gain_95ci": [
+        0.002364066193853428,
+        0.015957446808510637
+      ],
+      "extra_cost_usd": 0.001633957161150512
+    },
+    "vote original+blind vs original x2": {
+      "gain": 0.0,
+      "gain_95ci": [
+        0.0,
+        0.0
+      ],
+      "extra_cost_usd": -0.0006992296985815607
+    },
+    "original then blind until agreement vs original until agreement": {
+      "gain": -0.008865248226950355,
+      "gain_95ci": [
+        -0.015957446808510637,
+        -0.002364066193853428
+      ],
+      "extra_cost_usd": -0.0008410865937746258
+    }
+  },
+  "groups": {
+    "part: dev": {
+      "questions": 141,
+      "original x1": 0.8652482269503546,
+      "original until agreement": 0.8794326241134752,
+      "blind x1": 0.6223404255319149,
+      "vote original+blind": 0.8652482269503546
+    },
+    "part: validation": {
+      "questions": 282,
+      "original x1": 0.8581560283687943,
+      "original until agreement": 0.8643617021276596,
+      "blind x1": 0.6037234042553191,
+      "vote original+blind": 0.8581560283687943
+    },
+    "images: one": {
+      "questions": 403,
+      "original x1": 0.8660049627791563,
+      "original until agreement": 0.8753101736972705,
+      "blind x1": 0.6277915632754343,
+      "vote original+blind": 0.8660049627791563
+    },
+    "images: several": {
+      "questions": 20,
+      "original x1": 0.75,
+      "original until agreement": 0.75,
+      "blind x1": 0.25,
+      "vote original+blind": 0.75
+    },
+    "source: larger than 1024 px": {
+      "questions": 91,
+      "original x1": 0.7747252747252747,
+      "original until agreement": 0.7939560439560439,
+      "blind x1": 0.5,
+      "vote original+blind": 0.7747252747252747
+    },
+    "source: within 1024 px": {
+      "questions": 332,
+      "original x1": 0.8840361445783133,
+      "original until agreement": 0.8900602409638554,
+      "blind x1": 0.6400602409638554,
+      "vote original+blind": 0.8840361445783133
+    }
+  }
+}

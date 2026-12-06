@@ -300,7 +300,7 @@ async def call(client: sf.AsyncClient, task: Task, cfg: dict[str, Any], attempt:
         parts, record["edge_scale"] = fit_request(task.question, task.view, cfg, boxes)
         messages = chat_messages(parts, task.question.text)
         images = [part for part in parts if isinstance(part, bytes)]
-        record["crops"] = len(images) - len(task.question.images)
+        record["crops"] = max(len(images) - len(task.question.images), 0)
         record["images"] = [{"bytes": len(image), "sha256": hashlib.sha256(image).hexdigest()} for image in images]
         record["request_body_bytes"] = len(json.dumps(messages))
         record["response"] = await complete(client, cfg, model_url4(cfg, task.sample), messages)

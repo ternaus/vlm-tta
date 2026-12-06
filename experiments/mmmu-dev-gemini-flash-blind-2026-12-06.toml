@@ -1,0 +1,44 @@
+name = "mmmu-dev-gemini-flash-blind-2026-12-06"
+purpose = "four answers to every development question with the image withheld"
+engine = "https://fusion.screamingface.ai"
+sdk_version = "0.1.19"
+model = "openrouter/google/gemini-3-flash-preview"
+# The published vote's prompt without its reference to the image, which this run withholds.
+instruction = "Answer the multiple-choice question. The image is not available, so choose the most likely option. End with ANSWER: X, where X is the letter of the correct option."
+answer_pattern = '\bANSWER:\s*([A-J])\b'
+# SHA-256 of the sorted MMMU IDs of both parts, one per line with a final newline.
+sorted_ids_sha256 = "de8c9844dca9ea72ed7c90dc9277042629766e529dcb632f958cf23b2e2faa45"
+
+[params]
+web_search = false
+temperature = 0.7
+max_tokens = 4096
+
+# All 141 image-bearing multiple-choice questions of MMMU dev.
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "876ce5cb130f7f7e290ce4d9984357737d4db5cf"
+split = "dev"
+
+# The 282 development questions of the hosted validation benchmark, revision 5b008891134ef4c1.
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "171b0ef74cd1704464e6940860968009d8cdd59a"
+split = "validation"
+split_cases = "experiments/results/mmmu-validation-dev-holdout-split-2026-12-04/cases.csv"
+
+[views]
+# No image: the question text alone.
+names = ["blind"]
+format = "PNG"
+
+[execution]
+samples = 4
+concurrency = 16
+timeout_s = 240
+attempts = 3
+retry_backoff_s = 20
+max_failures_in_row = 16
+use_cache = false
+budget_usd = 5
+order_seed = "mmmu-dev-gemini-flash-blind-2026-12-06"

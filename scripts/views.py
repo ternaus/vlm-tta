@@ -1,7 +1,7 @@
 """Image views of an MMMU question for the answer bank.
 
-Every view keeps the question's images in order. A detail view adds crops after the images, each
-preceded by a text label that names its source image. Views built from the benchmark images
+Every view but `blind`, which sends no image, keeps the question's images in order. A detail view adds
+crops after the images, each preceded by a text label that names its source image. Views built from the benchmark images
 (`original`, `reduced`, `center`, `tiles`) can only reuse pixels the benchmark kept; `source_*`,
 `trimmed` and `localized` cut from the full-resolution source images.
 """
@@ -202,6 +202,7 @@ def view_parts(
     """The parts of one view; `boxes` are the model's regions, needed only by `localized`."""
     builders: dict[str, Callable[[], list[Part]]] = {
         "original": lambda: list(question.images),
+        "blind": list,
         "reduced": lambda: [fitted(image, cfg["reduced_max_edge"]) for image in question.images],
         "source_whole": lambda: [fitted(source, cfg["source_max_edge"]) for source in question.sources],
         "center": lambda: center_parts(question, cfg["crop_fraction"]),

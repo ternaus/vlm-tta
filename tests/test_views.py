@@ -173,3 +173,7 @@ def test_parse_boxes_merges_the_boxes_of_one_image_into_their_union() -> None:
     text = '[{"box_2d": [26, 12, 968, 469], "image": 1}, {"box_2d": [30, 529, 900, 986], "image": 1}]'
 
     assert parse_boxes(text, 1) == {1: [26, 12, 968, 986]}
+
+
+def test_blind_view_sends_no_image() -> None:
+    assert view_parts(question((png((10, 10)),)), "blind", CFG) == []

@@ -57,6 +57,17 @@ three crop policies reach none of it.
 423 Gemini questions (7.6%) all four original samples agree on a wrong
 letter. On 5 of those 32, at least one sample of another view is correct.
 
+**7. The image decides a quarter of the answers, and the unanimous errors are
+mostly not perception errors.** Without the image Gemini answers 61.0% of the
+development questions correctly against 86.1% with it; on 112 questions (26%)
+the image decides, and on 9 it misleads. Of 32 questions wrong in all four
+original samples, a review rated 18 as faulty or debatable keys or questions, 8
+as knowledge errors, 3 as reasoning errors and 3 as perception errors, and none
+as fixable by a zoom
+([blind run and error review](../experiments/mmmu-dev-gemini-flash-blind-2026-12-06.md)).
+The reviewers were Claude agents that saw the key, so the 18 is a claim to
+check by hand.
+
 ## Limits to state in the paper
 
 - **Resolution of the test.** With 423 questions the intervals are about ±1.2
@@ -89,16 +100,20 @@ for later work.
 
 ## Before the paper
 
-1. **Replay a cross-model ensemble.** The two banks cover the same 422
+1. **Review the 18 suspect keys by hand**, then report the benchmark's own
+   error rate. Some of the 18 may be key faults that no method can fix.
+2. **Replay a cross-model ensemble.** The two banks cover the same 422
    questions, so a vote across Gemini and Haiku costs no calls and completes
    the five-way comparison of the proposal.
-2. **Test a selector against the oracle gap.** The 2.6 and 8.5 point gaps need
+3. **Test a selector against the oracle gap.** The 2.6 and 8.5 point gaps need
    a rule from confidence, answer length or model self-report; the bank holds
    every reply to try one.
-3. **Freeze policies on the development questions, then run the held-out 565.**
+4. **Freeze policies on the development questions, then run the held-out 565.**
    Candidates: single call, four-sample vote, stop at two agreeing answers,
    and a fixed view set.
-4. **Add a detail-dependent benchmark.** MMMU questions seldom depend on
-   small regions, which may explain why crops do not help.
-5. **Add a third family** if the second needs corroboration; Llama 4 Scout
+5. **Add a detail-dependent benchmark.** The blind run and the error review
+   point the same way: MMMU questions seldom depend on small regions, which
+   may explain why crops do not help. V* Bench, HR-Bench, ChartQA or DocVQA
+   test whether views help where detail decides the answer.
+6. **Add a third family** if the second needs corroboration; Llama 4 Scout
    would cost an estimated $2 for a full bank.
