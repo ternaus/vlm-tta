@@ -59,7 +59,8 @@ Unlike Gemini, this model bills fewer prompt tokens for a smaller image, so
 failed on every attempt. The view's crop is a 329 × 100 px PNG of a 548 × 166
 px image. The same crop fails with the alpha channel flattened onto white,
 and the uncropped image answers, so the image size is the likely cause, but
-the engine reports only `internal_error`. The analysis leaves that question
+the engine reports only `internal_error`
+([ScreamingFace/screamingface#2286](https://github.com/ScreamingFace/screamingface/issues/2286)). The analysis leaves that question
 out, so the replay covers 422 questions; the Gemini bank has all 423.
 
 **Two replies carry no letter.** The `original` sample 3 and `reduced` sample 1
