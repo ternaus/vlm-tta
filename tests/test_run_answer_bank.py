@@ -16,6 +16,7 @@ from scripts.run_answer_bank import (
     Task,
     chat_messages,
     extract_answer,
+    fit_request,
     model_url4,
     run_task,
     schedule,
@@ -219,7 +220,7 @@ def test_localized_view_locates_first_then_answers_and_adds_both_costs(tmp_path:
     assert ledger.spent == Decimal("0.004")
     summary = summarize(cfg, tmp_path)
     row = (tmp_path / "calls.csv").read_text().splitlines()[1].split(",")
-    assert (row[4], row[8], row[-2], row[-1]) == ("C", "0.004", "1", "0.002")
+    assert (row[4], row[8], row[-3], row[-2], row[-1]) == ("C", "0.004", "1", "1.0", "0.002")
     assert summary["answered_calls"] == 1
 
 
@@ -241,3 +242,19 @@ def test_filter_keeps_questions_whose_source_the_benchmark_shrank() -> None:
     assert select([small, large], "all") == [small, large]
     with pytest.raises(ValueError, match="Unknown question filter"):
         select([small], "random")
+
+
+def test_fit_request_shrinks_edges_until_the_request_fits() -> None:
+    noisy = io.BytesIO()
+    Image.effect_noise((1600, 1200), 80).convert("RGB").save(noisy, format="PNG")
+    large = Question("dev_Art_1", "A", "Which?", (png((40, 20)),), (noisy.getvalue(),), "Which?")
+    limit = 1_200_000
+    views = VIEWS | {"max_request_bytes": limit}
+
+    unlimited, one = fit_request(large, "source_whole", CFG | {"views": VIEWS}, None)
+    parts, scale = fit_request(large, "source_whole", CFG | {"views": views}, None)
+
+    assert one == 1.0
+    assert len(json.dumps(chat_messages(unlimited, "Which?"))) > limit
+    assert scale < 1.0
+    assert len(json.dumps(chat_messages(parts, "Which?"))) <= limit

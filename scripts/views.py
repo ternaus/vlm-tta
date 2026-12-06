@@ -25,6 +25,7 @@ Box = tuple[int, int, int, int]
 GRID = 1000
 BOX_VALUES = 4
 LOCALIZED = "localized"
+EDGE_KEYS = ("source_max_edge", "tile_max_edge")
 
 
 @dataclass(frozen=True)
@@ -124,29 +125,39 @@ def box_from_grid(box: list[float], size: tuple[int, int]) -> Box:
     return xmin * width // GRID, ymin * height // GRID, xmax * width // GRID, ymax * height // GRID
 
 
-def valid_entry(entry: object, count: int) -> bool:
+def entry_box(entry: object, count: int) -> tuple[int, list[float]] | None:
+    """The image number and box of a well-formed entry, else None."""
     if not isinstance(entry, dict):
-        return False
+        return None
     number, box = entry.get("image"), entry.get("box_2d")
-    return (
-        isinstance(number, int)
-        and 1 <= number <= count
-        and isinstance(box, list)
-        and len(box) == BOX_VALUES
-        and all(isinstance(value, int | float) for value in box)
-        and box[0] < box[2]
-        and box[1] < box[3]
-    )
+    if not (isinstance(number, int) and 1 <= number <= count and isinstance(box, list) and len(box) == BOX_VALUES):
+        return None
+    if not all(isinstance(value, int | float) for value in box) or box[0] >= box[2] or box[1] >= box[3]:
+        return None
+    return number, box
+
+
+def json_entries(text: str) -> list[object]:
+    """The JSON list or object in a reply, which may sit inside prose or a code fence."""
+    match = re.search(r"[\[{].*[\]}]", text, flags=re.DOTALL)
+    try:
+        data = json.loads(match.group(0)) if match else []
+    except json.JSONDecodeError:
+        return []
+    return data if isinstance(data, list) else [data]
+
+
+def union(first: list[float], second: list[float]) -> list[float]:
+    return [min(first[0], second[0]), min(first[1], second[1]), max(first[2], second[2]), max(first[3], second[3])]
 
 
 def parse_boxes(text: str, count: int) -> dict[int, list[float]]:
-    """Per-image boxes from a reply holding a JSON list of `{"image": n, "box_2d": [...]}`."""
-    match = re.search(r"\[.*\]", text, flags=re.DOTALL)
-    try:
-        entries = json.loads(match.group(0)) if match else []
-    except json.JSONDecodeError:
-        return {}
-    return {entry["image"]: entry["box_2d"] for entry in entries if valid_entry(entry, count)}
+    """One box per image from a reply of `{"image": n, "box_2d": [...]}` entries; boxes of one image merge."""
+    boxes: dict[int, list[float]] = {}
+    for found in filter(None, (entry_box(entry, count) for entry in json_entries(text))):
+        number, box = found
+        boxes[number] = box if number not in boxes else union(boxes[number], box)
+    return boxes
 
 
 def labelled(question: Question, label: str, crops: dict[int, bytes | None]) -> list[Part]:
@@ -207,3 +218,8 @@ def view_parts(
         msg = f"Unknown view {view!r}"
         raise ValueError(msg)
     return builders[view]()
+
+
+def scaled_edges(cfg: dict[str, Any], scale: float) -> dict[str, Any]:
+    """The view settings with the source and tile edges multiplied by `scale`."""
+    return {name: round(value * scale) if name in EDGE_KEYS else value for name, value in cfg.items()}

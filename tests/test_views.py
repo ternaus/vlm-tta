@@ -163,3 +163,13 @@ def test_parse_boxes_reads_the_json_list_around_other_text() -> None:
 )
 def test_parse_boxes_drops_entries_that_do_not_name_a_valid_box(text: str) -> None:
     assert parse_boxes(text, 2) == {}
+
+
+def test_parse_boxes_reads_a_bare_object_inside_a_code_fence() -> None:
+    assert parse_boxes('```json\n{"image": 1, "box_2d": [75, 118, 876, 946]}\n```', 1) == {1: [75, 118, 876, 946]}
+
+
+def test_parse_boxes_merges_the_boxes_of_one_image_into_their_union() -> None:
+    text = '[{"box_2d": [26, 12, 968, 469], "image": 1}, {"box_2d": [30, 529, 900, 986], "image": 1}]'
+
+    assert parse_boxes(text, 1) == {1: [26, 12, 968, 986]}

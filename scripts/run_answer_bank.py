@@ -34,7 +34,7 @@ import screamingface as sf
 from PIL import Image
 
 from scripts.mmmu_source import BENCHMARK_EDGE, Source, benchmark_images, prompt, source_images, stem
-from scripts.views import LOCALIZED, Part, Question, parse_boxes, view_parts
+from scripts.views import LOCALIZED, Part, Question, parse_boxes, scaled_edges, view_parts
 
 LOGGER = logging.getLogger(__name__)
 SUBJECTS = [
@@ -70,6 +70,8 @@ SUBJECTS = [
     "Sociology",
 ]
 PROGRESS_INTERVAL = 100
+SHRINK = 0.85
+MIN_SCALE = 0.4
 TABLE_FIELDS = [
     "mmmu_id",
     "view",
@@ -82,6 +84,7 @@ TABLE_FIELDS = [
     "cost_usd",
     "wall_seconds",
     "crops",
+    "edge_scale",
     "localization_cost_usd",
 ]
 
@@ -112,6 +115,19 @@ def chat_messages(parts: list[Part], text: str) -> list[dict[str, Any]]:
         for part in parts
     ]
     return [{"role": "user", "content": [*content, {"type": "text", "text": text}]}]
+
+
+def fit_request(
+    question: Question, view: str, cfg: dict[str, Any], boxes: dict[int, list[float]] | None
+) -> tuple[list[Part], float]:
+    """The view's parts, with source and tile edges shrunk until the request fits `max_request_bytes`."""
+    limit = cfg["views"].get("max_request_bytes")
+    scale = 1.0
+    while True:
+        parts = view_parts(question, view, scaled_edges(cfg["views"], scale), boxes)
+        if limit is None or scale <= MIN_SCALE or len(json.dumps(chat_messages(parts, question.text))) <= limit:
+            return parts, scale
+        scale = round(scale * SHRINK, 4)
 
 
 def model_url4(cfg: dict[str, Any], seed: int, stage: dict[str, Any] | None = None) -> str:
@@ -281,7 +297,7 @@ async def call(client: sf.AsyncClient, task: Task, cfg: dict[str, Any], attempt:
         if task.view == LOCALIZED:
             record["localization"] = await localize(client, task, cfg)
             boxes = record["localization"]["boxes"]
-        parts = view_parts(task.question, task.view, cfg["views"], boxes)
+        parts, record["edge_scale"] = fit_request(task.question, task.view, cfg, boxes)
         messages = chat_messages(parts, task.question.text)
         images = [part for part in parts if isinstance(part, bytes)]
         record["crops"] = len(images) - len(task.question.images)
@@ -351,6 +367,7 @@ def table_row(record: dict[str, Any], pattern: str) -> dict[str, Any]:
         "cost_usd": record_cost(record),
         "wall_seconds": record["wall_seconds"],
         "crops": record["crops"],
+        "edge_scale": record["edge_scale"],
         "localization_cost_usd": localization_cost(record) if "localization" in record else "",
     }
 

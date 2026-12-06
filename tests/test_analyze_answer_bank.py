@@ -1,19 +1,26 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import pytest
 from scripts.analyze_answer_bank import (
     Question,
     ceilings,
     comparisons,
+    crop_tags,
     escalation,
     focus,
     groups,
     policies,
+    read_calls,
     same_view_escalation,
     same_view_vote,
     view_vote,
 )
 from scripts.analyze_vote_budget import Call, Outcome
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 VIEWS = ("original", "reduced", "center", "tiles")
 
@@ -108,3 +115,21 @@ def test_comparisons_skip_the_matched_vote_when_views_outnumber_samples() -> Non
 
     assert not any(name.startswith("vote") for name, _ in pairs)
     assert focus(("original", "a", "b"), 2)[-1] == "b x1"
+
+
+def test_groups_leave_out_traits_every_question_shares() -> None:
+    questions = [Question("dev_Art_1", "A", {}, {"part": "dev"}), Question("dev_Art_2", "A", {}, {"part": "dev"})]
+
+    assert groups(questions, {"original x1": [Outcome(1.0, 1, 0.0)] * 2}, ["original x1"]) == {}
+
+
+def test_read_calls_merges_tables_and_marks_views_that_added_crops(tmp_path: Path) -> None:
+    header = "mmmu_id,view,sample,answer,cost_usd,crops\n"
+    (tmp_path / "a.csv").write_text(header + "dev_Art_1,trimmed,0,A,0.001,1\ndev_Art_2,trimmed,0,B,0.001,0\n")
+    (tmp_path / "b.csv").write_text("mmmu_id,view,sample,answer,cost_usd\ndev_Art_1,original,0,C,0.002\n")
+
+    calls, cropped = read_calls([tmp_path / "a.csv", tmp_path / "b.csv"])
+
+    assert [call.answer for call in calls["dev_Art_1"]["original"]] == ["C"]
+    assert cropped == {("dev_Art_1", "trimmed")}
+    assert crop_tags("dev_Art_2", ["trimmed"], cropped) == {"trimmed crops": "none"}

@@ -129,18 +129,27 @@ def ceilings(questions: list[Question]) -> dict[str, float]:
     return result
 
 
-def read_calls(tables: Sequence[Path]) -> dict[str, dict[str, list[Call]]]:
+def read_calls(tables: Sequence[Path]) -> tuple[dict[str, dict[str, list[Call]]], set[tuple[str, str]]]:
+    """Every call by question and view, and the (question, view) pairs whose views added crops."""
     calls: dict[str, dict[str, list[Call]]] = defaultdict(lambda: defaultdict(list))
+    cropped: set[tuple[str, str]] = set()
     for table in tables:
         with table.open(newline="") as stream:
             for row in csv.DictReader(stream):
                 calls[row["mmmu_id"]][row["view"]].append(Call(row["answer"], float(Decimal(row["cost_usd"] or 0))))
-    return calls
+                if int(row.get("crops") or 0) > 0:
+                    cropped.add((row["mmmu_id"], row["view"]))
+    return calls, cropped
+
+
+def crop_tags(mmmu_id: str, views: Sequence[str], cropped: set[tuple[str, str]]) -> dict[str, str]:
+    """For each view, whether it added any crop to the question."""
+    return {f"{view} crops": "added" if (mmmu_id, view) in cropped else "none" for view in views}
 
 
 def load_questions(cfg: dict[str, Any], tables: Sequence[Path], views: Sequence[str]) -> list[Question]:
     """The questions with every sample of every view in `views`, across the tables."""
-    calls = read_calls(tables)
+    calls, cropped = read_calls(tables)
     rows: dict[str, dict[str, Any]] = {}
     for part in cfg["questions"]:
         source = Source(part["dataset"], part["revision"])
@@ -150,7 +159,12 @@ def load_questions(cfg: dict[str, Any], tables: Sequence[Path], views: Sequence[
     if len(complete) < len(calls):
         LOGGER.warning("%d of %d questions lack some calls and are left out.", len(calls) - len(complete), len(calls))
     return [
-        Question(i, rows[i]["answer"], {view: tuple(calls[i][view]) for view in views}, tags(rows[i]))
+        Question(
+            i,
+            rows[i]["answer"],
+            {view: tuple(calls[i][view]) for view in views},
+            tags(rows[i]) | crop_tags(i, views, cropped),
+        )
         for i in sorted(complete)
     ]
 
@@ -170,7 +184,10 @@ def groups(questions: list[Question], per_question: dict[str, list[Outcome]], fo
     """Accuracy of the focus policies within each value of each question tag."""
     result: dict[str, Any] = {}
     for tag in questions[0].tags:
-        for value in sorted({q.tags[tag] for q in questions}):
+        values = sorted({q.tags[tag] for q in questions})
+        if len(values) == 1:
+            continue
+        for value in values:
             members = [i for i, q in enumerate(questions) if q.tags[tag] == value]
             result[f"{tag}: {value}"] = {"questions": len(members)} | {
                 name: fmean(per_question[name][i].accuracy for i in members) for name in focused
