@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import pytest
 from scripts.analyze_answer_bank import (
-    FOCUS,
     Question,
     ceilings,
+    comparisons,
     escalation,
+    focus,
     groups,
     policies,
     same_view_escalation,
@@ -80,9 +81,30 @@ def test_ceilings_count_questions_any_sample_answers() -> None:
 def test_groups_report_focus_accuracy_per_tag_value() -> None:
     first = Question("dev_Art_1", "A", {}, {"images": "one"})
     second = Question("dev_Art_2", "A", {}, {"images": "several"})
-    per_question = {name: [Outcome(1.0, 1, 0.0), Outcome(0.0, 1, 0.0)] for name in FOCUS}
+    focused = focus(VIEWS, 4)
+    per_question = {name: [Outcome(1.0, 1, 0.0), Outcome(0.0, 1, 0.0)] for name in focused}
 
-    result = groups([first, second], per_question)
+    result = groups([first, second], per_question, focused)
 
-    assert result["images: one"] == {"questions": 1} | dict.fromkeys(FOCUS, 1.0)
+    assert result["images: one"] == {"questions": 1} | dict.fromkeys(focused, 1.0)
     assert result["images: several"]["original x1"] == 0
+
+
+def test_comparisons_pair_each_view_with_the_original_at_matched_cost() -> None:
+    pairs = comparisons(("original", "trimmed", "localized"), samples=4)
+
+    assert pairs == [
+        ("trimmed x1", "original x1"),
+        ("localized x1", "original x1"),
+        ("original until agreement", "original x1"),
+        ("vote original+trimmed+localized", "original x3"),
+        ("original then trimmed>localized until agreement", "original until agreement"),
+    ]
+    assert all(name in policies(("original", "trimmed", "localized"), 4) for pair in pairs for name in pair)
+
+
+def test_comparisons_skip_the_matched_vote_when_views_outnumber_samples() -> None:
+    pairs = comparisons(("original", "a", "b"), samples=2)
+
+    assert not any(name.startswith("vote") for name, _ in pairs)
+    assert focus(("original", "a", "b"), 2)[-1] == "b x1"

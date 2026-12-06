@@ -78,14 +78,21 @@ def options(row: dict[str, Any]) -> list[str]:
     return list(ast.literal_eval(row["options"]))
 
 
+def letters(row: dict[str, Any]) -> list[str]:
+    return [chr(ord("A") + index) for index in range(len(options(row)))]
+
+
+def lettered_options(row: dict[str, Any]) -> str:
+    return "\n".join(f"{letter}) {choice}" for letter, choice in zip(letters(row), options(row), strict=True))
+
+
+def stem(row: dict[str, Any]) -> str:
+    """The question and its lettered options, without the answer-format instruction."""
+    return f"{row['question']}\n\n{lettered_options(row)}"
+
+
 def prompt(row: dict[str, Any]) -> str:
-    choices = options(row)
-    letters = [chr(ord("A") + index) for index in range(len(choices))]
-    return PROMPT.format(
-        letters=",".join(letters),
-        question=row["question"],
-        options="\n".join(f"{letter}) {choice}" for letter, choice in zip(letters, choices, strict=True)),
-    )
+    return PROMPT.format(letters=",".join(letters(row)), question=row["question"], options=lettered_options(row))
 
 
 def benchmark_image(raw: bytes) -> bytes:
@@ -98,7 +105,12 @@ def benchmark_image(raw: bytes) -> bytes:
     return buffer.getvalue()
 
 
+def source_images(row: dict[str, Any]) -> list[bytes]:
+    """The case's images in question order, as the dataset stores them."""
+    fields = (row[f"image_{number}"] for number in range(1, MAX_IMAGES + 1))
+    return [field["bytes"] for field in fields if field]
+
+
 def benchmark_images(row: dict[str, Any]) -> list[bytes]:
     """The case's images in question order, as the hosted benchmark sends them."""
-    fields = (row[f"image_{number}"] for number in range(1, MAX_IMAGES + 1))
-    return [benchmark_image(field["bytes"]) for field in fields if field]
+    return [benchmark_image(raw) for raw in source_images(row)]

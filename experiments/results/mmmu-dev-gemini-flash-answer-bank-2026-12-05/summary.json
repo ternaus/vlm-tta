@@ -380,6 +380,38 @@
     }
   },
   "comparisons": {
+    "reduced x1 vs original x1": {
+      "gain": -0.002364066193853428,
+      "gain_95ci": [
+        -0.013593380614657211,
+        0.009456264775413711
+      ],
+      "extra_cost_usd": -8.986613475177232e-06
+    },
+    "center x1 vs original x1": {
+      "gain": -0.0017730496453900709,
+      "gain_95ci": [
+        -0.015366430260047281,
+        0.011229314420803783
+      ],
+      "extra_cost_usd": 0.0005698486111111111
+    },
+    "tiles x1 vs original x1": {
+      "gain": -0.013002364066193853,
+      "gain_95ci": [
+        -0.026595744680851064,
+        0.001182033096926714
+      ],
+      "extra_cost_usd": 0.0011008501182033093
+    },
+    "original until agreement vs original x1": {
+      "gain": 0.008865248226950355,
+      "gain_95ci": [
+        0.002364066193853428,
+        0.015957446808510637
+      ],
+      "extra_cost_usd": 0.001633957161150512
+    },
     "vote original+reduced+center+tiles vs original x4": {
       "gain": -0.002955082742316785,
       "gain_95ci": [
@@ -395,30 +427,6 @@
         0.007212248817966903
       ],
       "extra_cost_usd": 4.309798346384961e-05
-    },
-    "tiles x1 vs original x1": {
-      "gain": -0.013002364066193853,
-      "gain_95ci": [
-        -0.026595744680851064,
-        0.001182033096926714
-      ],
-      "extra_cost_usd": 0.0011008501182033093
-    },
-    "center x1 vs original x1": {
-      "gain": -0.0017730496453900709,
-      "gain_95ci": [
-        -0.015366430260047281,
-        0.011229314420803783
-      ],
-      "extra_cost_usd": 0.0005698486111111111
-    },
-    "original until agreement vs original x1": {
-      "gain": 0.008865248226950355,
-      "gain_95ci": [
-        0.002364066193853428,
-        0.015957446808510637
-      ],
-      "extra_cost_usd": 0.001633957161150512
     }
   },
   "groups": {
@@ -426,6 +434,8 @@
       "questions": 141,
       "original x1": 0.8652482269503546,
       "original until agreement": 0.8794326241134752,
+      "reduced x1": 0.8617021276595744,
+      "center x1": 0.849290780141844,
       "tiles x1": 0.8457446808510638,
       "vote original+reduced+center+tiles": 0.8619791666666666
     },
@@ -433,6 +443,8 @@
       "questions": 282,
       "original x1": 0.8581560283687943,
       "original until agreement": 0.8643617021276596,
+      "reduced x1": 0.8563829787234043,
+      "center x1": 0.8634751773049646,
       "tiles x1": 0.848404255319149,
       "vote original+reduced+center+tiles": 0.8686558067375887
     },
@@ -440,6 +452,8 @@
       "questions": 403,
       "original x1": 0.8660049627791563,
       "original until agreement": 0.8753101736972705,
+      "reduced x1": 0.8622828784119106,
+      "center x1": 0.8622828784119106,
       "tiles x1": 0.8529776674937966,
       "vote original+reduced+center+tiles": 0.8715105459057072
     },
@@ -447,6 +461,8 @@
       "questions": 20,
       "original x1": 0.75,
       "original until agreement": 0.75,
+      "reduced x1": 0.775,
+      "center x1": 0.7875,
       "tiles x1": 0.7375,
       "vote original+reduced+center+tiles": 0.7640625
     },
@@ -454,6 +470,8 @@
       "questions": 91,
       "original x1": 0.7747252747252747,
       "original until agreement": 0.7939560439560439,
+      "reduced x1": 0.771978021978022,
+      "center x1": 0.760989010989011,
       "tiles x1": 0.7582417582417582,
       "vote original+reduced+center+tiles": 0.7713770604395604
     },
@@ -461,6 +479,8 @@
       "questions": 332,
       "original x1": 0.8840361445783133,
       "original until agreement": 0.8900602409638554,
+      "reduced x1": 0.8817771084337349,
+      "center x1": 0.8855421686746988,
       "tiles x1": 0.8719879518072289,
       "vote original+reduced+center+tiles": 0.8924839984939759
     }

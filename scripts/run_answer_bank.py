@@ -2,7 +2,8 @@
 
 Each call sends one view of one MMMU question through the ScreamingFace chat route, with the
 hosted benchmark's prompt and images, web search off, response caching off and no SDK retries.
-A question gets `samples` calls per view, each with its own seed. Every attempt is appended to
+A question gets `samples` calls per view, each with its own seed. The `localized` view first asks
+the model where the answer lies, in a call of its own, and crops there. Every attempt is appended to
 `<output>/calls.jsonl`; a rerun skips the calls that already have an answer. Failed calls are
 retried up to `attempts` times in all, and every attempt is kept.
 
@@ -32,7 +33,8 @@ from typing import Any
 import screamingface as sf
 from PIL import Image
 
-from scripts.mmmu_source import Source, benchmark_images, prompt
+from scripts.mmmu_source import BENCHMARK_EDGE, Source, benchmark_images, prompt, source_images, stem
+from scripts.views import LOCALIZED, Part, Question, parse_boxes, view_parts
 
 LOGGER = logging.getLogger(__name__)
 SUBJECTS = [
@@ -79,17 +81,9 @@ TABLE_FIELDS = [
     "completion_tokens",
     "cost_usd",
     "wall_seconds",
+    "crops",
+    "localization_cost_usd",
 ]
-
-Part = bytes | str
-
-
-@dataclass(frozen=True)
-class Question:
-    mmmu_id: str
-    gold: str
-    text: str
-    images: tuple[bytes, ...]
 
 
 @dataclass(frozen=True)
@@ -101,64 +95,6 @@ class Task:
     @property
     def key(self) -> tuple[str, str, int]:
         return self.question.mmmu_id, self.view, self.sample
-
-
-def encode_png(image: Image.Image) -> bytes:
-    buffer = io.BytesIO()
-    image.save(buffer, format="PNG")
-    return buffer.getvalue()
-
-
-def reduced(raw: bytes, max_edge: int) -> bytes:
-    image = Image.open(io.BytesIO(raw))
-    if max(image.size) <= max_edge:
-        return raw
-    image.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
-    return encode_png(image)
-
-
-def center_crop(raw: bytes, fraction: float) -> bytes:
-    image = Image.open(io.BytesIO(raw))
-    width, height = image.size
-    crop_width, crop_height = round(width * fraction), round(height * fraction)
-    left, top = (width - crop_width) // 2, (height - crop_height) // 2
-    return encode_png(image.crop((left, top, left + crop_width, top + crop_height)))
-
-
-def tiles(raw: bytes, fraction: float) -> list[tuple[str, bytes]]:
-    """Two tiles at either end of the long axis, each spanning `fraction` of it."""
-    image = Image.open(io.BytesIO(raw))
-    width, height = image.size
-    if width >= height:
-        tile = round(width * fraction)
-        boxes = [("left", (0, 0, tile, height)), ("right", (width - tile, 0, width, height))]
-    else:
-        tile = round(height * fraction)
-        boxes = [("top", (0, 0, width, tile)), ("bottom", (0, height - tile, width, height))]
-    return [(side, encode_png(image.crop(box))) for side, box in boxes]
-
-
-def view_parts(images: tuple[bytes, ...], view: str, cfg: dict[str, Any]) -> list[Part]:
-    """The view's images in question order, with each added detail labelled by its source image."""
-    fraction = cfg["crop_fraction"]
-    if view == "original":
-        return list(images)
-    if view == "reduced":
-        return [reduced(image, cfg["reduced_max_edge"]) for image in images]
-    details: list[Part] = []
-    for number, image in enumerate(images, start=1):
-        if view == "center":
-            details += [
-                f"Detail of <image {number}>: the center, {fraction:.0%} of its width and height.",
-                center_crop(image, fraction),
-            ]
-        elif view == "tiles":
-            for side, crop in tiles(image, fraction):
-                details += [f"Detail of <image {number}>: the {side} {fraction:.0%} of its long side.", crop]
-        else:
-            msg = f"Unknown view {view!r}"
-            raise ValueError(msg)
-    return [*images, *details]
 
 
 def media_type(image: bytes) -> str:
@@ -178,9 +114,13 @@ def chat_messages(parts: list[Part], text: str) -> list[dict[str, Any]]:
     return [{"role": "user", "content": [*content, {"type": "text", "text": text}]}]
 
 
-def model_url4(cfg: dict[str, Any], seed: int) -> str:
-    params = "&".join(f"{name}={str(value).lower()}" for name, value in cfg["params"].items())
-    return f"(model_1:0.0:/{cfg['model']}?{params}&seed={seed}&q=($input)!'{cfg['instruction']}')!'$model_1'"
+def model_url4(cfg: dict[str, Any], seed: int, stage: dict[str, Any] | None = None) -> str:
+    """The model text of a call; `stage` holds the instruction and params, by default the answer's."""
+    stage = stage or cfg
+    params = [f"{name}={str(value).lower()}" for name, value in stage["params"].items()]
+    if cfg["execution"].get("seeded", True):
+        params.append(f"seed={seed}")
+    return f"(model_1:0.0:/{cfg['model']}?{'&'.join(params)}&q=($input)!'{stage['instruction']}')!'$model_1'"
 
 
 def extract_answer(text: str, pattern: str) -> str:
@@ -197,7 +137,7 @@ def is_question(row: dict[str, Any]) -> bool:
     return row["question_type"] == "multiple-choice" and row["image_1"] is not None
 
 
-def load_questions(cfg: dict[str, Any]) -> list[Question]:
+def read_rows(cfg: dict[str, Any]) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for part in cfg["questions"]:
         source = Source(part["dataset"], part["revision"])
@@ -207,12 +147,37 @@ def load_questions(cfg: dict[str, Any]) -> list[Question]:
             for subject in SUBJECTS:
                 rows += filter(is_question, source.subject_rows(subject, part["split"]))
         LOGGER.info("Loaded %d questions through %s.", len(rows), part["split"])
-    ids = sorted(row["id"] for row in rows)
+    return rows
+
+
+def is_downscaled(question: Question) -> bool:
+    """Whether the benchmark shrank any of the question's images."""
+    return any(max(Image.open(io.BytesIO(raw)).size) > BENCHMARK_EDGE for raw in question.sources)
+
+
+def select(questions: list[Question], name: str) -> list[Question]:
+    if name == "all":
+        return questions
+    if name == "source_larger_than_benchmark":
+        return [question for question in questions if is_downscaled(question)]
+    msg = f"Unknown question filter {name!r}"
+    raise ValueError(msg)
+
+
+def load_questions(cfg: dict[str, Any]) -> list[Question]:
+    questions = [
+        Question(
+            row["id"], row["answer"], prompt(row), tuple(benchmark_images(row)), tuple(source_images(row)), stem(row)
+        )
+        for row in read_rows(cfg)
+    ]
+    questions = select(questions, cfg.get("question_filter", "all"))
+    ids = sorted(question.mmmu_id for question in questions)
     digest = hashlib.sha256("".join(f"{i}\n" for i in ids).encode()).hexdigest()
     if digest != cfg["sorted_ids_sha256"]:
         msg = f"Question IDs hash to {digest}, not {cfg['sorted_ids_sha256']}"
         raise ValueError(msg)
-    return [Question(row["id"], row["answer"], prompt(row), tuple(benchmark_images(row))) for row in rows]
+    return questions
 
 
 def schedule(questions: list[Question], views: list[str], samples: int, seed: str) -> list[Task]:
@@ -229,6 +194,19 @@ def read_records(path: Path) -> list[dict[str, Any]]:
 
 def record_key(record: dict[str, Any]) -> tuple[str, str, int]:
     return record["mmmu_id"], record["view"], record["sample"]
+
+
+def reply_cost(reply: dict[str, Any] | None) -> Decimal:
+    return Decimal(reply["screamingface"]["cost_usd"] or 0) if reply else Decimal()
+
+
+def localization_cost(record: dict[str, Any]) -> Decimal:
+    return reply_cost(record.get("localization", {}).get("response"))
+
+
+def record_cost(record: dict[str, Any]) -> Decimal:
+    """What the engine reported for an attempt: the answer call and any localization call."""
+    return reply_cost(record.get("response")) + localization_cost(record)
 
 
 @dataclass
@@ -253,47 +231,67 @@ class Ledger:
         self.recorded[record_key(record)] += 1
         self.tries[record_key(record)] += 1
         self.failures_in_row = 0 if "response" in record else self.failures_in_row + 1
-        cost = record.get("response", {}).get("screamingface", {}).get("cost_usd")
-        self.spent += Decimal(cost or 0)
+        self.spent += record_cost(record)
+
+
+async def complete(
+    client: sf.AsyncClient, cfg: dict[str, Any], url: str, messages: list[dict[str, Any]]
+) -> dict[str, Any]:
+    execution = cfg["execution"]
+    reply = await client.chat.completions.create(
+        model=sf.Url4(url),
+        messages=messages,
+        use_cache=execution["use_cache"],
+        max_retries=0,
+        timeout=execution["timeout_s"],
+    )
+    return reply.to_dict()
+
+
+async def localize(client: sf.AsyncClient, task: Task, cfg: dict[str, Any]) -> dict[str, Any]:
+    """Ask the model for the region of each image that the question needs."""
+    stage = cfg["localization"]
+    messages = chat_messages(list(task.question.images), f"{task.question.stem}\n\n{stage['request']}")
+    reply = await complete(client, cfg, model_url4(cfg, task.sample, stage), messages)
+    text = reply["choices"][0]["message"]["content"] or ""
+    return {"response": reply, "boxes": parse_boxes(text, len(task.question.images))}
+
+
+def error_record(error: sf.ScreamingFaceError) -> dict[str, Any]:
+    return {
+        "type": type(error).__name__,
+        "code": error.code,
+        "status": error.status,
+        "trace_id": error.trace_id,
+        "cause": repr(error.__cause__),
+    }
 
 
 async def call(client: sf.AsyncClient, task: Task, cfg: dict[str, Any], attempt: int) -> dict[str, Any]:
-    execution = cfg["execution"]
-    parts = view_parts(task.question.images, task.view, cfg["views"])
-    messages = chat_messages(parts, task.question.text)
     record: dict[str, Any] = {
         "mmmu_id": task.question.mmmu_id,
         "view": task.view,
         "sample": task.sample,
         "attempt": attempt,
-        "images": [
-            {"bytes": len(part), "sha256": hashlib.sha256(part).hexdigest()}
-            for part in parts
-            if isinstance(part, bytes)
-        ],
-        "request_body_bytes": len(json.dumps(messages)),
         "started_at": datetime.now(UTC).isoformat(),
     }
     started = time.monotonic()
     try:
-        reply = await client.chat.completions.create(
-            model=sf.Url4(model_url4(cfg, task.sample)),
-            messages=messages,
-            use_cache=execution["use_cache"],
-            max_retries=0,
-            timeout=execution["timeout_s"],
-        )
-        record["response"] = reply.to_dict()
+        boxes = None
+        if task.view == LOCALIZED:
+            record["localization"] = await localize(client, task, cfg)
+            boxes = record["localization"]["boxes"]
+        parts = view_parts(task.question, task.view, cfg["views"], boxes)
+        messages = chat_messages(parts, task.question.text)
+        images = [part for part in parts if isinstance(part, bytes)]
+        record["crops"] = len(images) - len(task.question.images)
+        record["images"] = [{"bytes": len(image), "sha256": hashlib.sha256(image).hexdigest()} for image in images]
+        record["request_body_bytes"] = len(json.dumps(messages))
+        record["response"] = await complete(client, cfg, model_url4(cfg, task.sample), messages)
     except sf.AuthenticationError:
         raise
     except sf.ScreamingFaceError as error:
-        record["error"] = {
-            "type": type(error).__name__,
-            "code": error.code,
-            "status": error.status,
-            "trace_id": error.trace_id,
-            "cause": repr(error.__cause__),
-        }
+        record["error"] = error_record(error)
     record["wall_seconds"] = round(time.monotonic() - started, 3)
     return record
 
@@ -324,7 +322,7 @@ async def run(cfg: dict[str, Any], tasks: list[Task], output: Path) -> Ledger:
     ledger = Ledger(
         output / "calls.jsonl",
         Decimal(str(cfg["execution"]["budget_usd"])),
-        sum((Decimal(r["response"]["screamingface"]["cost_usd"] or 0) for r in records if "response" in r), Decimal()),
+        sum((record_cost(record) for record in records), Decimal()),
         Counter(record_key(record) for record in records),
     )
     pending = [task for task in tasks if task.key not in answered]
@@ -350,8 +348,10 @@ def table_row(record: dict[str, Any], pattern: str) -> dict[str, Any]:
         "finish_reason": choice["finish_reason"],
         "prompt_tokens": response["usage"]["prompt_tokens"],
         "completion_tokens": response["usage"]["completion_tokens"],
-        "cost_usd": response["screamingface"]["cost_usd"],
+        "cost_usd": record_cost(record),
         "wall_seconds": record["wall_seconds"],
+        "crops": record["crops"],
+        "localization_cost_usd": localization_cost(record) if "localization" in record else "",
     }
 
 
@@ -369,7 +369,7 @@ def summarize(cfg: dict[str, Any], output: Path) -> dict[str, Any]:
         "failed_attempts": dict(Counter(r["error"]["code"] for r in records if "error" in r)),
         "finish_reasons": dict(Counter(row["finish_reason"] for row in rows)),
         "missing_letters": sum(not row["answer"] for row in rows),
-        "cost_usd": str(sum((Decimal(row["cost_usd"] or 0) for row in rows), Decimal())),
+        "cost_usd": str(sum((Decimal(row["cost_usd"]) for row in rows), Decimal())),
     }
 
 

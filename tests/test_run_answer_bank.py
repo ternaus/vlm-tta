@@ -13,21 +13,28 @@ import screamingface as sf
 from PIL import Image
 from scripts.run_answer_bank import (
     Ledger,
-    Question,
     Task,
     chat_messages,
     extract_answer,
     model_url4,
     run_task,
     schedule,
+    select,
     summarize,
-    view_parts,
 )
+from scripts.views import Question
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-VIEWS = {"reduced_max_edge": 512, "crop_fraction": 0.6}
+VIEWS = {
+    "reduced_max_edge": 512,
+    "crop_fraction": 0.6,
+    "source_max_edge": 2000,
+    "tile_max_edge": 1000,
+    "detail_padding": 0.0,
+    "detail_max_area": 0.8,
+}
 CFG: dict[str, Any] = {
     "model": "openrouter/google/gemini-3-flash-preview",
     "instruction": "Answer it.",
@@ -48,52 +55,6 @@ def png(size: tuple[int, int]) -> bytes:
     buffer = io.BytesIO()
     Image.new("RGB", size, (90, 40, 160)).save(buffer, format="PNG")
     return buffer.getvalue()
-
-
-def size(part: bytes | str) -> tuple[int, int]:
-    assert isinstance(part, bytes)
-    return Image.open(io.BytesIO(part)).size
-
-
-def test_original_view_sends_benchmark_images_unchanged() -> None:
-    images = (png((800, 600)), png((300, 300)))
-
-    assert view_parts(images, "original", VIEWS) == list(images)
-
-
-def test_reduced_view_fits_each_image_within_its_edge() -> None:
-    parts = view_parts((png((1024, 768)), png((300, 200))), "reduced", VIEWS)
-
-    assert [size(part) for part in parts] == [(512, 384), (300, 200)]
-
-
-def test_center_view_adds_a_labelled_crop_per_image_after_the_originals() -> None:
-    images = (png((1000, 500)), png((200, 400)))
-
-    parts = view_parts(images, "center", VIEWS)
-
-    assert parts[:2] == list(images)
-    assert parts[2] == "Detail of <image 1>: the center, 60% of its width and height."
-    assert [size(parts[3]), size(parts[5])] == [(600, 300), (120, 240)]
-    assert parts[4] == "Detail of <image 2>: the center, 60% of its width and height."
-
-
-@pytest.mark.parametrize(
-    ("image", "sides", "tile"),
-    [((1000, 500), ["left", "right"], (600, 500)), ((400, 1000), ["top", "bottom"], (400, 600))],
-)
-def test_tiles_view_adds_two_tiles_along_the_long_side(
-    image: tuple[int, int], sides: list[str], tile: tuple[int, int]
-) -> None:
-    parts = view_parts((png(image),), "tiles", VIEWS)
-
-    assert [parts[1], parts[3]] == [f"Detail of <image 1>: the {side} 60% of its long side." for side in sides]
-    assert [size(parts[2]), size(parts[4])] == [tile, tile]
-
-
-def test_rejects_unknown_view() -> None:
-    with pytest.raises(ValueError, match="Unknown view"):
-        view_parts((png((10, 10)),), "rotated", VIEWS)
 
 
 def test_message_keeps_parts_in_order_before_the_question() -> None:
@@ -119,7 +80,7 @@ def test_extracts_last_answer_letter(text: str, letter: str) -> None:
 
 
 def question(mmmu_id: str = "dev_Art_1") -> Question:
-    return Question(mmmu_id, "A", "Which?", (png((40, 20)),))
+    return Question(mmmu_id, "A", "Which?", (png((40, 20)),), (png((40, 20)),), "Which?")
 
 
 def test_schedule_covers_every_call_in_a_fixed_order() -> None:
@@ -151,8 +112,9 @@ class FakeReply:
         self.answer = answer
 
     def to_dict(self) -> dict[str, Any]:
+        content = self.answer if self.answer.startswith("[") else f"ANSWER: {self.answer}"
         return {
-            "choices": [{"message": {"content": f"ANSWER: {self.answer}"}, "finish_reason": "stop"}],
+            "choices": [{"message": {"content": content}, "finish_reason": "stop"}],
             "usage": {"prompt_tokens": 10, "completion_tokens": 5},
             "screamingface": {"cost_usd": "0.002", "trace_id": "abc"},
         }
@@ -232,3 +194,50 @@ def test_lets_an_expired_sign_in_stop_the_run(tmp_path: Path) -> None:
 
     with pytest.raises(sf.AuthenticationError):
         asyncio.run(run_task(client, Task(question(), "original", 1), CFG, ledger, asyncio.Semaphore(1)))
+
+
+LOCALIZATION = {"instruction": "Locate.", "request": "Reply with JSON.", "params": {"web_search": False}}
+BOX_REPLY = '[{"image": 1, "box_2d": [0, 0, 500, 500]}]'
+
+
+def test_model_text_omits_the_seed_for_a_model_that_rejects_it() -> None:
+    unseeded = CFG | {"execution": CFG["execution"] | {"seeded": False}}
+
+    assert "seed" not in model_url4(unseeded, 3)
+
+
+def test_localized_view_locates_first_then_answers_and_adds_both_costs(tmp_path: Path) -> None:
+    cfg = CFG | {"localization": LOCALIZATION}
+    client: Any = FakeClient([BOX_REPLY, "C"])
+    ledger = Ledger(tmp_path / "calls.jsonl", Decimal(1), Decimal(), Counter())
+
+    asyncio.run(run_task(client, Task(question(), "localized", 0), cfg, ledger, asyncio.Semaphore(1)))
+
+    first, second = client.completions.models
+    assert "Locate." in first
+    assert "Answer it." in second
+    assert ledger.spent == Decimal("0.004")
+    summary = summarize(cfg, tmp_path)
+    row = (tmp_path / "calls.csv").read_text().splitlines()[1].split(",")
+    assert (row[4], row[8], row[-2], row[-1]) == ("C", "0.004", "1", "0.002")
+    assert summary["answered_calls"] == 1
+
+
+def test_a_failed_answer_after_localization_still_counts_the_localization_spend(tmp_path: Path) -> None:
+    cfg = CFG | {"localization": LOCALIZATION}
+    client: Any = FakeClient([BOX_REPLY, None, BOX_REPLY, "C"])
+    ledger = Ledger(tmp_path / "calls.jsonl", Decimal(1), Decimal(), Counter())
+
+    asyncio.run(run_task(client, Task(question(), "localized", 0), cfg, ledger, asyncio.Semaphore(1)))
+
+    assert ledger.spent == Decimal("0.006")
+
+
+def test_filter_keeps_questions_whose_source_the_benchmark_shrank() -> None:
+    small = question("dev_Art_1")
+    large = Question("dev_Art_2", "A", "Which?", (png((1024, 512)),), (png((3000, 1500)),), "Which?")
+
+    assert select([small, large], "source_larger_than_benchmark") == [large]
+    assert select([small, large], "all") == [small, large]
+    with pytest.raises(ValueError, match="Unknown question filter"):
+        select([small], "random")

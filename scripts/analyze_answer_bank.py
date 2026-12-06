@@ -32,15 +32,6 @@ if TYPE_CHECKING:
 
 LOGGER = logging.getLogger(__name__)
 ORIGINAL = "original"
-# Matched-cost and matched-strategy pairs: (policy, baseline).
-COMPARISONS = [
-    ("vote original+reduced+center+tiles", "original x4"),
-    ("original then reduced>center>tiles until agreement", "original until agreement"),
-    ("tiles x1", "original x1"),
-    ("center x1", "original x1"),
-    ("original until agreement", "original x1"),
-]
-FOCUS = ["original x1", "original until agreement", "tiles x1", "vote original+reduced+center+tiles"]
 
 
 @dataclass(frozen=True)
@@ -91,7 +82,7 @@ def same_view_escalation(question: Question, view: str) -> Outcome:
 
 def policies(views: Sequence[str], samples: int) -> dict[str, Callable[[Question], Outcome]]:
     """Every replayed policy by name; the first is one call to the original view."""
-    others = [view for view in views if view != ORIGINAL]
+    others = others_of(views)
     named: dict[str, Callable[[Question], Outcome]] = {}
     for view in views:
         for size in range(1, samples + 1):
@@ -106,6 +97,27 @@ def policies(views: Sequence[str], samples: int) -> dict[str, Callable[[Question
     return named
 
 
+def others_of(views: Sequence[str]) -> list[str]:
+    return [view for view in views if view != ORIGINAL]
+
+
+def comparisons(views: Sequence[str], samples: int) -> list[tuple[str, str]]:
+    """Matched-cost and matched-strategy pairs: (policy, baseline)."""
+    others = others_of(views)
+    pairs = [(f"{view} x1", f"{ORIGINAL} x1") for view in others]
+    pairs.append((f"{ORIGINAL} until agreement", f"{ORIGINAL} x1"))
+    if len(views) <= samples:
+        pairs.append(("vote " + "+".join(views), f"{ORIGINAL} x{len(views)}"))
+    pairs.append((f"{ORIGINAL} then " + ">".join(others) + " until agreement", f"{ORIGINAL} until agreement"))
+    return pairs
+
+
+def focus(views: Sequence[str], samples: int) -> list[str]:
+    """The policies whose accuracy is reported within each question group."""
+    names = [f"{ORIGINAL} x1", f"{ORIGINAL} until agreement", *(f"{view} x1" for view in others_of(views))]
+    return [*names, "vote " + "+".join(views)] if len(views) <= samples else names
+
+
 def ceilings(questions: list[Question]) -> dict[str, float]:
     result = {
         view: fmean(float(any(c.answer == q.gold for c in q.calls[view])) for q in questions)
@@ -117,21 +129,28 @@ def ceilings(questions: list[Question]) -> dict[str, float]:
     return result
 
 
-def load_questions(cfg: dict[str, Any], table: Path) -> list[Question]:
+def read_calls(tables: Sequence[Path]) -> dict[str, dict[str, list[Call]]]:
     calls: dict[str, dict[str, list[Call]]] = defaultdict(lambda: defaultdict(list))
-    with table.open(newline="") as stream:
-        for row in csv.DictReader(stream):
-            calls[row["mmmu_id"]][row["view"]].append(Call(row["answer"], float(Decimal(row["cost_usd"] or 0))))
+    for table in tables:
+        with table.open(newline="") as stream:
+            for row in csv.DictReader(stream):
+                calls[row["mmmu_id"]][row["view"]].append(Call(row["answer"], float(Decimal(row["cost_usd"] or 0))))
+    return calls
+
+
+def load_questions(cfg: dict[str, Any], tables: Sequence[Path], views: Sequence[str]) -> list[Question]:
+    """The questions with every sample of every view in `views`, across the tables."""
+    calls = read_calls(tables)
     rows: dict[str, dict[str, Any]] = {}
     for part in cfg["questions"]:
         source = Source(part["dataset"], part["revision"])
         rows |= source.rows(mmmu_id for mmmu_id in calls if mmmu_id.startswith(part["split"] + "_"))
     expected = cfg["execution"]["samples"]
-    complete = [i for i, views in calls.items() if all(len(views[v]) == expected for v in cfg["views"]["names"])]
+    complete = [i for i, by_view in calls.items() if all(len(by_view[view]) == expected for view in views)]
     if len(complete) < len(calls):
         LOGGER.warning("%d of %d questions lack some calls and are left out.", len(calls) - len(complete), len(calls))
     return [
-        Question(i, rows[i]["answer"], {view: tuple(calls[i][view]) for view in cfg["views"]["names"]}, tags(rows[i]))
+        Question(i, rows[i]["answer"], {view: tuple(calls[i][view]) for view in views}, tags(rows[i]))
         for i in sorted(complete)
     ]
 
@@ -147,20 +166,20 @@ def tags(row: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def groups(questions: list[Question], per_question: dict[str, list[Outcome]]) -> dict[str, Any]:
+def groups(questions: list[Question], per_question: dict[str, list[Outcome]], focused: Sequence[str]) -> dict[str, Any]:
     """Accuracy of the focus policies within each value of each question tag."""
     result: dict[str, Any] = {}
     for tag in questions[0].tags:
         for value in sorted({q.tags[tag] for q in questions}):
             members = [i for i, q in enumerate(questions) if q.tags[tag] == value]
             result[f"{tag}: {value}"] = {"questions": len(members)} | {
-                name: fmean(per_question[name][i].accuracy for i in members) for name in FOCUS
+                name: fmean(per_question[name][i].accuracy for i in members) for name in focused
             }
     return result
 
 
-def analyze(questions: list[Question], cfg: dict[str, Any], analysis: dict[str, Any]) -> dict[str, Any]:
-    named = policies(cfg["views"]["names"], cfg["execution"]["samples"])
+def analyze(questions: list[Question], views: Sequence[str], samples: int, analysis: dict[str, Any]) -> dict[str, Any]:
+    named = policies(views, samples)
     per_question = {name: [policy(q) for q in questions] for name, policy in named.items()}
     reference = [o.accuracy for o in per_question[f"{ORIGINAL} x1"]]
     rows = {}
@@ -175,7 +194,7 @@ def analyze(questions: list[Question], cfg: dict[str, Any], analysis: dict[str, 
             "gain_95ci": [low, high],
         }
     versus = {}
-    for name, baseline in COMPARISONS:
+    for name, baseline in comparisons(views, samples):
         diffs = [a.accuracy - b.accuracy for a, b in zip(per_question[name], per_question[baseline], strict=True)]
         low, high = paired_interval(diffs, analysis["bootstrap_samples"], analysis["bootstrap_seed"])
         cost = fmean(o.cost for o in per_question[name]) - fmean(o.cost for o in per_question[baseline])
@@ -185,7 +204,7 @@ def analyze(questions: list[Question], cfg: dict[str, Any], analysis: dict[str, 
         "ceilings": ceilings(questions),
         "policies": rows,
         "comparisons": versus,
-        "groups": groups(questions, per_question),
+        "groups": groups(questions, per_question, focus(views, samples)),
     }
 
 
@@ -194,13 +213,18 @@ def main() -> None:
     parser.add_argument("config", type=Path, help="the answer bank configuration")
     parser.add_argument("table", type=Path, help="the bank's calls.csv")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--extra-table", type=Path, action="append", default=[], help="another run's calls.csv")
+    parser.add_argument("--views", help="comma-separated views to analyze, default the configuration's")
     parser.add_argument("--bootstrap-samples", type=int, default=10000)
     parser.add_argument("--bootstrap-seed", type=int, default=20261205)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     cfg = tomllib.loads(args.config.read_text())
     analysis = {"bootstrap_samples": args.bootstrap_samples, "bootstrap_seed": args.bootstrap_seed}
-    summary = analyze(load_questions(cfg, args.table), cfg, analysis)
+    views = args.views.split(",") if args.views else cfg["views"]["names"]
+    samples = cfg["execution"]["samples"]
+    questions = load_questions(cfg, [args.table, *args.extra_table], views)
+    summary = analyze(questions, views, samples, analysis)
     args.output.write_text(json.dumps(summary, indent=2) + "\n")
     for name, row in sorted(summary["policies"].items(), key=lambda item: item[1]["cost_per_question_usd"]):
         LOGGER.info(
