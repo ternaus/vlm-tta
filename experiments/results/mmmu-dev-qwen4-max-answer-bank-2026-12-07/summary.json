@@ -1,0 +1,101 @@
+{
+  "questions": 423,
+  "ceilings": {
+    "original": 0.9030732860520094,
+    "any view": 0.9030732860520094
+  },
+  "policies": {
+    "original x1": {
+      "accuracy": 0.8782505910165485,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.0027235411879432624,
+      "gain_over_one_original_call": 0.0,
+      "gain_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "original x2": {
+      "accuracy": 0.8782505910165485,
+      "calls_per_question": 2.0,
+      "cost_per_question_usd": 0.005447082375886525,
+      "gain_over_one_original_call": 0.0,
+      "gain_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "original x3": {
+      "accuracy": 0.8806146572104019,
+      "calls_per_question": 3.0,
+      "cost_per_question_usd": 0.008170623563829787,
+      "gain_over_one_original_call": 0.002364066193853428,
+      "gain_95ci": [
+        -0.0021670606776989757,
+        0.006895193065405831
+      ]
+    },
+    "original x4": {
+      "accuracy": 0.8794326241134752,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.01089416475177305,
+      "gain_over_one_original_call": 0.001182033096926714,
+      "gain_95ci": [
+        -0.0035460992907801418,
+        0.00591016548463357
+      ]
+    },
+    "original until agreement": {
+      "accuracy": 0.8794326241134752,
+      "calls_per_question": 2.0480693459416863,
+      "cost_per_question_usd": 0.005908626513002364,
+      "gain_over_one_original_call": 0.001182033096926714,
+      "gain_95ci": [
+        -0.0035460992907801418,
+        0.00591016548463357
+      ]
+    }
+  },
+  "comparisons": {
+    "original until agreement vs original x1": {
+      "gain": 0.001182033096926714,
+      "gain_95ci": [
+        -0.0035460992907801418,
+        0.00591016548463357
+      ],
+      "extra_cost_usd": 0.0031850853250591014
+    }
+  },
+  "groups": {
+    "part: dev": {
+      "questions": 141,
+      "original x1": 0.849290780141844,
+      "original until agreement": 0.8581560283687943
+    },
+    "part: validation": {
+      "questions": 282,
+      "original x1": 0.8927304964539007,
+      "original until agreement": 0.8900709219858156
+    },
+    "images: one": {
+      "questions": 403,
+      "original x1": 0.8821339950372209,
+      "original until agreement": 0.8833746898263027
+    },
+    "images: several": {
+      "questions": 20,
+      "original x1": 0.8,
+      "original until agreement": 0.8
+    },
+    "source: larger than 1024 px": {
+      "questions": 91,
+      "original x1": 0.7994505494505495,
+      "original until agreement": 0.8131868131868132
+    },
+    "source: within 1024 px": {
+      "questions": 332,
+      "original x1": 0.8998493975903614,
+      "original until agreement": 0.8975903614457831
+    }
+  }
+}

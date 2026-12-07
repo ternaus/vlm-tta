@@ -92,7 +92,7 @@ def policies(views: Sequence[str], samples: int) -> dict[str, Callable[[Question
             named["vote " + "+".join(chosen)] = partial(view_vote, views=chosen)
     for view in views:
         named[f"{view} until agreement"] = partial(same_view_escalation, view=view)
-    for order in permutations(others):
+    for order in permutations(others) if others else []:
         named["original then " + ">".join(order) + " until agreement"] = partial(escalation, views=(ORIGINAL, *order))
     return named
 
@@ -106,16 +106,17 @@ def comparisons(views: Sequence[str], samples: int) -> list[tuple[str, str]]:
     others = others_of(views)
     pairs = [(f"{view} x1", f"{ORIGINAL} x1") for view in others]
     pairs.append((f"{ORIGINAL} until agreement", f"{ORIGINAL} x1"))
-    if len(views) <= samples:
+    if 1 < len(views) <= samples:
         pairs.append(("vote " + "+".join(views), f"{ORIGINAL} x{len(views)}"))
-    pairs.append((f"{ORIGINAL} then " + ">".join(others) + " until agreement", f"{ORIGINAL} until agreement"))
+    if others:
+        pairs.append((f"{ORIGINAL} then " + ">".join(others) + " until agreement", f"{ORIGINAL} until agreement"))
     return pairs
 
 
 def focus(views: Sequence[str], samples: int) -> list[str]:
     """The policies whose accuracy is reported within each question group."""
     names = [f"{ORIGINAL} x1", f"{ORIGINAL} until agreement", *(f"{view} x1" for view in others_of(views))]
-    return [*names, "vote " + "+".join(views)] if len(views) <= samples else names
+    return [*names, "vote " + "+".join(views)] if 1 < len(views) <= samples else names
 
 
 def ceilings(questions: list[Question]) -> dict[str, float]:

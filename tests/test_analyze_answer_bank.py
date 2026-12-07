@@ -133,3 +133,9 @@ def test_read_calls_merges_tables_and_marks_views_that_added_crops(tmp_path: Pat
     assert [call.answer for call in calls["dev_Art_1"]["original"]] == ["C"]
     assert cropped == {("dev_Art_1", "trimmed")}
     assert crop_tags("dev_Art_2", ["trimmed"], cropped) == {"trimmed crops": "none"}
+
+
+def test_a_bank_of_one_view_has_no_view_vote_or_view_escalation() -> None:
+    assert list(policies(("original",), 2)) == ["original x1", "original x2", "original until agreement"]
+    assert comparisons(("original",), 2) == [("original until agreement", "original x1")]
+    assert focus(("original",), 2) == ["original x1", "original until agreement"]

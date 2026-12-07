@@ -37,6 +37,9 @@ of its cost on Gemini (2.07 calls) and 56% on Haiku (2.19 calls). The gain over
 one call is 0.89 points on Gemini (+0.24, +1.60) and 1.01 on Haiku (−0.12,
 +2.19). The hosted-benchmark replay with the same policy gives the same
 52% ([vote budget](../experiments/mmmu-validation-dev-vote-budget-2026-12-05.md)).
+A third family, Qwen4 Max, leaves almost nothing to gain: four calls add 0.12
+points (−0.35, +0.59), and stopping at two agreeing answers matches them at 54%
+of their cost ([Qwen bank](../experiments/mmmu-dev-qwen4-max-answer-bank-2026-12-07.md)).
 
 **4. More source pixels do not reach the answer.** On the 91 questions whose
 image the benchmark shrank to 1,024 px, tiles cut from the full-resolution
@@ -113,8 +116,9 @@ for later work.
 2. **Add a third, comparably strong model for the cross-model ensemble.** Two
    models of unequal strength cannot outvote each other, so the fifth method of
    the proposal is not yet tested fairly. A
-   [pilot](../experiments/mmmu-dev-third-model-pilot-2026-12-07.md) on 100
-   questions points to Qwen4 Max; its full bank is still to be recorded.
+   [pilot](../experiments/mmmu-dev-third-model-pilot-2026-12-07.md) chose Qwen4
+   Max, and its [bank](../experiments/mmmu-dev-qwen4-max-answer-bank-2026-12-07.md)
+   is recorded; the three-model replay is still to be run.
 3. **Test a selector against the oracle gap.** The 2.6 and 8.5 point gaps need
    a rule from confidence, answer length or model self-report; the bank holds
    every reply to try one.
