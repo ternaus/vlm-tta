@@ -202,8 +202,9 @@ class PayloadHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(payload)
+        # Recorded before the body leaves, so a client that has the response finds the record.
         self.server.delivered.add(self.path)
+        self.wfile.write(payload)
 
     def log_message(self, _format: str, *args: object) -> None:
         pass
