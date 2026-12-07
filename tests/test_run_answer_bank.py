@@ -19,9 +19,11 @@ from scripts.run_answer_bank import (
     fit_request,
     model_url4,
     run_task,
+    sample,
     schedule,
     select,
     summarize,
+    with_candidate,
 )
 from scripts.views import Question
 
@@ -258,3 +260,20 @@ def test_fit_request_shrinks_edges_until_the_request_fits() -> None:
     assert len(json.dumps(chat_messages(unlimited, "Which?"))) > limit
     assert scale < 1.0
     assert len(json.dumps(chat_messages(parts, "Which?"))) <= limit
+
+
+def test_sample_is_a_fixed_subset_that_depends_on_the_seed() -> None:
+    questions = [question(f"dev_Art_{n}") for n in range(12)]
+
+    picked = sample(questions, 4, "s")
+
+    assert len(picked) == 4
+    assert picked == sample(list(reversed(questions)), 4, "s")
+    assert picked != sample(questions, 4, "other")
+
+
+def test_candidate_replaces_the_model_and_only_the_params_it_names() -> None:
+    cfg = CFG | {"candidates": {"a": {"model": "m/a"}, "b": {"model": "m/b", "params": {"web_search": False}}}}
+
+    assert (with_candidate(cfg, "a")["model"], with_candidate(cfg, "a")["params"]) == ("m/a", CFG["params"])
+    assert with_candidate(cfg, "b")["params"] == {"web_search": False}

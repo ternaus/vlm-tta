@@ -180,6 +180,17 @@ def select(questions: list[Question], name: str) -> list[Question]:
     raise ValueError(msg)
 
 
+def sample(questions: list[Question], size: int, seed: str) -> list[Question]:
+    """A fixed pseudo-random subset: the `size` questions whose seeded ID hashes sort first."""
+    ranked = sorted(questions, key=lambda q: hashlib.sha256(f"{seed}:{q.mmmu_id}".encode()).hexdigest())
+    return ranked[:size]
+
+
+def with_candidate(cfg: dict[str, Any], name: str) -> dict[str, Any]:
+    """The configuration with one candidate's model, and its params where it has its own."""
+    return cfg | cfg["candidates"][name]
+
+
 def load_questions(cfg: dict[str, Any]) -> list[Question]:
     questions = [
         Question(
@@ -188,6 +199,8 @@ def load_questions(cfg: dict[str, Any]) -> list[Question]:
         for row in read_rows(cfg)
     ]
     questions = select(questions, cfg.get("question_filter", "all"))
+    if "sample_size" in cfg:
+        questions = sample(questions, cfg["sample_size"], cfg["sample_seed"])
     ids = sorted(question.mmmu_id for question in questions)
     digest = hashlib.sha256("".join(f"{i}\n" for i in ids).encode()).hexdigest()
     if digest != cfg["sorted_ids_sha256"]:
@@ -396,10 +409,13 @@ def main() -> None:
     parser.add_argument("config", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--only", help="comma-separated MMMU IDs, for a pilot")
+    parser.add_argument("--candidate", help="the [candidates] entry whose model to call")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     cfg = tomllib.loads(args.config.read_text())
+    if args.candidate:
+        cfg = with_candidate(cfg, args.candidate)
     args.output.mkdir(parents=True, exist_ok=True)
     if args.command == "run":
         if sf.__version__ != cfg["sdk_version"]:

@@ -1,0 +1,282 @@
+{
+  "gpt-6-luna": {
+    "questions": 100,
+    "accuracy": 0.85,
+    "gemini_accuracy": 0.8625,
+    "against_gemini": {
+      "difference": -0.0125,
+      "difference_95ci": [
+        -0.0775,
+        0.0525
+      ]
+    },
+    "agreement": {
+      "share_agreeing": 0.84,
+      "accuracy_when_agreeing": 0.9464285714285714,
+      "gemini_accuracy_when_differing": 0.421875,
+      "candidate_accuracy_when_differing": 0.34375
+    },
+    "gemini_or_candidate_ceiling": 0.94,
+    "votes_against_three_gemini": {
+      "gemini haiku candidate": {
+        "accuracy": 0.870625,
+        "difference": 0.000625,
+        "difference_95ci": [
+          -0.0325,
+          0.0375
+        ]
+      },
+      "gemini gemini candidate": {
+        "accuracy": 0.8691666666666668,
+        "difference": -0.0008333333333333337,
+        "difference_95ci": [
+          -0.01416666666666667,
+          0.014187499999999697
+        ]
+      }
+    },
+    "cost_per_call_usd": 0.00020516325,
+    "median_wall_seconds": 25.7545,
+    "median_completion_tokens": 99.0
+  },
+  "gpt-6.1-terra": {
+    "questions": 100,
+    "accuracy": 0.86,
+    "gemini_accuracy": 0.8625,
+    "against_gemini": {
+      "difference": -0.0025,
+      "difference_95ci": [
+        -0.0425,
+        0.04
+      ]
+    },
+    "agreement": {
+      "share_agreeing": 0.9225,
+      "accuracy_when_agreeing": 0.8997289972899729,
+      "gemini_accuracy_when_differing": 0.41935483870967744,
+      "candidate_accuracy_when_differing": 0.3870967741935484
+    },
+    "gemini_or_candidate_ceiling": 0.92,
+    "votes_against_three_gemini": {
+      "gemini haiku candidate": {
+        "accuracy": 0.860625,
+        "difference": -0.009375,
+        "difference_95ci": [
+          -0.03875,
+          0.016875
+        ]
+      },
+      "gemini gemini candidate": {
+        "accuracy": 0.8616666666666667,
+        "difference": -0.008333333333333333,
+        "difference_95ci": [
+          -0.02166666666666667,
+          0.0
+        ]
+      }
+    },
+    "cost_per_call_usd": 0.0010830825,
+    "median_wall_seconds": 7.881,
+    "median_completion_tokens": 44.0
+  },
+  "qwen4-max": {
+    "questions": 100,
+    "accuracy": 0.87,
+    "gemini_accuracy": 0.8625,
+    "against_gemini": {
+      "difference": 0.0075,
+      "difference_95ci": [
+        -0.03,
+        0.0475
+      ]
+    },
+    "agreement": {
+      "share_agreeing": 0.91,
+      "accuracy_when_agreeing": 0.9203296703296703,
+      "gemini_accuracy_when_differing": 0.2777777777777778,
+      "candidate_accuracy_when_differing": 0.3611111111111111
+    },
+    "gemini_or_candidate_ceiling": 0.91,
+    "votes_against_three_gemini": {
+      "gemini haiku candidate": {
+        "accuracy": 0.88125,
+        "difference": 0.01125,
+        "difference_95ci": [
+          -0.0175,
+          0.04626562499999977
+        ]
+      },
+      "gemini gemini candidate": {
+        "accuracy": 0.8725,
+        "difference": 0.0025,
+        "difference_95ci": [
+          -0.010833333333333335,
+          0.018333333333333333
+        ]
+      }
+    },
+    "cost_per_call_usd": 0.00247669275,
+    "median_wall_seconds": 21.323999999999998,
+    "median_completion_tokens": 154.0
+  },
+  "grok-4.3": {
+    "questions": 100,
+    "accuracy": 0.76,
+    "gemini_accuracy": 0.8625,
+    "against_gemini": {
+      "difference": -0.1025,
+      "difference_95ci": [
+        -0.185,
+        -0.0225
+      ]
+    },
+    "agreement": {
+      "share_agreeing": 0.77,
+      "accuracy_when_agreeing": 0.9253246753246753,
+      "gemini_accuracy_when_differing": 0.6521739130434783,
+      "candidate_accuracy_when_differing": 0.20652173913043478
+    },
+    "gemini_or_candidate_ceiling": 0.92,
+    "votes_against_three_gemini": {
+      "gemini haiku candidate": {
+        "accuracy": 0.823125,
+        "difference": -0.046875,
+        "difference_95ci": [
+          -0.10251562499999999,
+          0.00625
+        ]
+      },
+      "gemini gemini candidate": {
+        "accuracy": 0.8725,
+        "difference": 0.0025,
+        "difference_95ci": [
+          -0.01666666666666667,
+          0.023333333333333334
+        ]
+      }
+    },
+    "cost_per_call_usd": 0.00258668,
+    "median_wall_seconds": 12.37,
+    "median_completion_tokens": 586.0
+  },
+  "grok-4.7": {
+    "questions": 85,
+    "accuracy": 0.8705882352941177,
+    "gemini_accuracy": 0.8823529411764706,
+    "against_gemini": {
+      "difference": -0.011764705882352941,
+      "difference_95ci": [
+        -0.07058823529411765,
+        0.047058823529411764
+      ]
+    },
+    "agreement": {
+      "share_agreeing": 0.9,
+      "accuracy_when_agreeing": 0.9281045751633987,
+      "gemini_accuracy_when_differing": 0.47058823529411764,
+      "candidate_accuracy_when_differing": 0.35294117647058826
+    },
+    "gemini_or_candidate_ceiling": 0.9176470588235294,
+    "votes_against_three_gemini": {
+      "gemini haiku candidate": {
+        "accuracy": 0.8794117647058823,
+        "difference": -0.008823529411764706,
+        "difference_95ci": [
+          -0.05,
+          0.029411764705882353
+        ]
+      },
+      "gemini gemini candidate": {
+        "accuracy": 0.892156862745098,
+        "difference": 0.003921568627450981,
+        "difference_95ci": [
+          0.0,
+          0.011764705882352941
+        ]
+      }
+    },
+    "cost_per_call_usd": 0.010448494117647058,
+    "median_wall_seconds": 19.704,
+    "median_completion_tokens": 831
+  },
+  "glm-5.4": {
+    "questions": 89,
+    "accuracy": 0.8539325842696629,
+    "gemini_accuracy": 0.8848314606741573,
+    "against_gemini": {
+      "difference": -0.03089887640449438,
+      "difference_95ci": [
+        -0.09269662921348315,
+        0.025280898876404494
+      ]
+    },
+    "agreement": {
+      "share_agreeing": 0.8848314606741573,
+      "accuracy_when_agreeing": 0.9333333333333333,
+      "gemini_accuracy_when_differing": 0.5121951219512195,
+      "candidate_accuracy_when_differing": 0.24390243902439024
+    },
+    "gemini_or_candidate_ceiling": 0.9213483146067416,
+    "votes_against_three_gemini": {
+      "gemini haiku candidate": {
+        "accuracy": 0.8848314606741573,
+        "difference": -0.008426966292134831,
+        "difference_95ci": [
+          -0.042134831460674156,
+          0.02247191011235955
+        ]
+      },
+      "gemini gemini candidate": {
+        "accuracy": 0.8876404494382022,
+        "difference": -0.0056179775280898875,
+        "difference_95ci": [
+          -0.016853932584269662,
+          0.0
+        ]
+      }
+    },
+    "cost_per_call_usd": 0.00537372584269663,
+    "median_wall_seconds": 10.48,
+    "median_completion_tokens": 268
+  },
+  "kimi-k2.6": {
+    "questions": 87,
+    "accuracy": 0.8735632183908046,
+    "gemini_accuracy": 0.8735632183908046,
+    "against_gemini": {
+      "difference": 0.0,
+      "difference_95ci": [
+        -0.05747126436781609,
+        0.05747126436781609
+      ]
+    },
+    "agreement": {
+      "share_agreeing": 0.9137931034482759,
+      "accuracy_when_agreeing": 0.9088050314465409,
+      "gemini_accuracy_when_differing": 0.5,
+      "candidate_accuracy_when_differing": 0.5
+    },
+    "gemini_or_candidate_ceiling": 0.9195402298850575,
+    "votes_against_three_gemini": {
+      "gemini haiku candidate": {
+        "accuracy": 0.8735632183908046,
+        "difference": -0.005747126436781609,
+        "difference_95ci": [
+          -0.05459770114942529,
+          0.04310344827586207
+        ]
+      },
+      "gemini gemini candidate": {
+        "accuracy": 0.8831417624521072,
+        "difference": 0.003831417624521073,
+        "difference_95ci": [
+          -0.013409961685823753,
+          0.0210727969348659
+        ]
+      }
+    },
+    "cost_per_call_usd": 0.008286100988505747,
+    "median_wall_seconds": 17.171,
+    "median_completion_tokens": 1295
+  }
+}

@@ -62,10 +62,11 @@ def ceilings(questions: list[Question], models: Sequence[str]) -> dict[str, floa
 
 
 def load_questions(cfg: dict[str, Any]) -> list[Question]:
-    """The questions that every model answered `samples` times at the configured view."""
+    """The questions that every model answered at the configured view, `samples` times unless it names its own."""
     calls = {model: read_calls([Path(spec["table"])])[0] for model, spec in cfg["models"].items()}
+    expected = {model: spec.get("samples", cfg["samples"]) for model, spec in cfg["models"].items()}
     complete = set.intersection(
-        *({i for i, views in table.items() if len(views[cfg["view"]]) == cfg["samples"]} for table in calls.values())
+        *({i for i, views in table.items() if len(views[cfg["view"]]) == expected[m]} for m, table in calls.items())
     )
     rows: dict[str, dict[str, Any]] = {}
     for part in cfg["questions"]:

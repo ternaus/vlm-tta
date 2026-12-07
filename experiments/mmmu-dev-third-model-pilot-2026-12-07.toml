@@ -1,0 +1,83 @@
+name = "mmmu-dev-third-model-pilot-2026-12-07"
+purpose = "one original-view answer from each candidate third model on a fixed sample of development questions"
+engine = "https://fusion.screamingface.ai"
+sdk_version = "0.1.19"
+model = "openrouter/google/gemini-3-flash-preview"
+# The model prompt of the published four-call vote; the question text follows in the message.
+instruction = "Answer the multiple-choice question using the image. End with ANSWER: X, where X is the letter of the correct option."
+answer_pattern = '\bANSWER:\s*([A-J])\b'
+# Samples each reference bank holds per question and view.
+bank_samples = 4
+# A fixed sample of the 423 development questions, ranked by SHA-256 of "seed:id".
+sample_size = 100
+sample_seed = "mmmu-dev-third-model-pilot-2026-12-07"
+# SHA-256 of the sorted sampled IDs, one per line with a final newline.
+sorted_ids_sha256 = "a4d7d068d14214cfd350f5b6c8032c6454fa1977847072d24270d37864b7f793"
+
+[params]
+web_search = false
+temperature = 0.7
+max_tokens = 8192
+
+# All 141 image-bearing multiple-choice questions of MMMU dev.
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "876ce5cb130f7f7e290ce4d9984357737d4db5cf"
+split = "dev"
+
+# The 282 development questions of the hosted validation benchmark, revision 5b008891134ef4c1.
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "171b0ef74cd1704464e6940860968009d8cdd59a"
+split = "validation"
+split_cases = "experiments/results/mmmu-validation-dev-holdout-split-2026-12-04/cases.csv"
+
+[views]
+names = ["original"]
+format = "PNG"
+
+[execution]
+samples = 1
+concurrency = 4
+timeout_s = 240
+attempts = 3
+retry_backoff_s = 20
+max_failures_in_row = 16
+use_cache = false
+budget_usd = 5
+order_seed = "mmmu-dev-third-model-pilot-2026-12-07"
+
+# Run with --candidate NAME. The first two reject temperature, so they keep their default.
+[candidates.gpt-6-luna]
+model = "openrouter/openai/gpt-6-luna"
+params = { web_search = false, max_tokens = 8192 }
+
+[candidates."gpt-6.1-terra"]
+model = "openrouter/openai/gpt-6.1-terra"
+params = { web_search = false, max_tokens = 8192 }
+
+[candidates.qwen4-max]
+model = "openrouter/qwen/qwen4-max"
+
+[candidates."grok-4.3"]
+model = "openrouter/x-ai/grok-4.3"
+
+[candidates."grok-4.7"]
+model = "openrouter/x-ai/grok-4.7"
+
+[candidates."glm-5.4"]
+model = "openrouter/z-ai/glm-5.4"
+
+[candidates."kimi-k2.6"]
+model = "openrouter/moonshotai/kimi-k2.6"
+
+# For the analysis: the banked models the candidates are compared with.
+[reference.gemini]
+table = "experiments/results/mmmu-dev-gemini-flash-answer-bank-2026-12-05/calls.csv"
+
+[reference.haiku]
+table = "experiments/results/mmmu-dev-claude-haiku-answer-bank-2026-12-06/calls.csv"
+
+[analysis]
+bootstrap_samples = 10000
+bootstrap_seed = 20261205

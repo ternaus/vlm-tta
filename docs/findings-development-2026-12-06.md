@@ -112,7 +112,9 @@ for later work.
    error rate. Some of the 18 may be key faults that no method can fix.
 2. **Add a third, comparably strong model for the cross-model ensemble.** Two
    models of unequal strength cannot outvote each other, so the fifth method of
-   the proposal is not yet tested fairly.
+   the proposal is not yet tested fairly. A
+   [pilot](../experiments/mmmu-dev-third-model-pilot-2026-12-07.md) on 100
+   questions points to Qwen4 Max; its full bank is still to be recorded.
 3. **Test a selector against the oracle gap.** The 2.6 and 8.5 point gaps need
    a rule from confidence, answer length or model self-report; the bank holds
    every reply to try one.
@@ -123,6 +125,3 @@ for later work.
    point the same way: MMMU questions seldom depend on small regions, which
    may explain why crops do not help. V* Bench, HR-Bench, ChartQA or DocVQA
    test whether views help where detail decides the answer.
-6. **Choose that third model by accuracy.** A cheap open-weight model such as
-   Llama 4 Scout (an estimated $2 for a full bank) would repeat the lopsided
-   case.
