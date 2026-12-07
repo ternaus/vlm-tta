@@ -12,7 +12,7 @@ import json
 import logging
 import tomllib
 from collections import Counter
-from itertools import permutations, product
+from itertools import combinations, permutations, product
 from pathlib import Path
 from statistics import fmean
 from typing import TYPE_CHECKING, Any
@@ -79,27 +79,37 @@ def load_questions(cfg: dict[str, Any]) -> list[Question]:
 
 
 def analyze(questions: list[Question], cfg: dict[str, Any]) -> dict[str, Any]:
-    """Every configured policy, compared with the first model's policy of the same length and rule."""
+    """Every configured policy against one model alone, called as often and under the same rule.
+
+    The baselines are `analysis.baselines`, by default the first model.
+    """
     models = list(cfg["models"])
     resamples, seed = cfg["analysis"]["bootstrap_samples"], cfg["analysis"]["bootstrap_seed"]
+    first, *others = cfg["analysis"].get("baselines", models[:1])
     rows: dict[str, Any] = {}
     for rule, sequences in cfg["policies"].items():
         for sequence in sequences:
             stop = rule == "until_agreement"
             outcomes = [sequence_outcome(q, sequence, stop_at_agreement=stop) for q in questions]
-            baseline = [sequence_outcome(q, models[0] * len(sequence), stop_at_agreement=stop) for q in questions]
-            diffs = [a.accuracy - b.accuracy for a, b in zip(outcomes, baseline, strict=True)]
-            rows[f"{rule} {sequence}"] = {
+            row: dict[str, Any] = {
                 "accuracy": fmean(o.accuracy for o in outcomes),
                 "calls_per_question": fmean(o.calls for o in outcomes),
                 "cost_per_question_usd": fmean(o.cost for o in outcomes),
-                f"gain_over_{models[0] * len(sequence)}": fmean(diffs),
-                "gain_95ci": list(paired_interval(diffs, resamples, seed)),
             }
+            for model in (first, *others):
+                alone = [sequence_outcome(q, model * len(sequence), stop_at_agreement=stop) for q in questions]
+                diffs = [a.accuracy - b.accuracy for a, b in zip(outcomes, alone, strict=True)]
+                gain = f"gain_over_{model * len(sequence)}"
+                row[gain] = fmean(diffs)
+                row["gain_95ci" if model == first else f"{gain}_95ci"] = list(paired_interval(diffs, resamples, seed))
+            rows[f"{rule} {sequence}"] = row
+    pairs = list(combinations(models, 2))
+    further = {a + b: agreement(questions, a, b) for a, b in pairs[1:]}
     return {
         "questions": len(questions),
         "ceilings": ceilings(questions, models),
-        "agreement": agreement(questions, models[0], models[1]),
+        "agreement": agreement(questions, *pairs[0]),
+        **({"further_agreement": further} if further else {}),
         "policies": rows,
     }
 

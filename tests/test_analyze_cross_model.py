@@ -66,3 +66,22 @@ def test_analyze_compares_each_policy_with_the_first_model_alone() -> None:
 
     row = summary["policies"]["vote GHH"]
     assert (row["accuracy"], row["gain_over_GGG"]) == (1, 0.5)
+
+
+def test_analyze_adds_each_configured_baseline_and_every_pair_of_models() -> None:
+    calls = {
+        name: tuple(Call(a, 0.001) for a in answers)
+        for name, answers in zip("QGH", ["BBBB", "AAAA", "CCCC"], strict=True)
+    }
+    other = {name: tuple(Call("A", 0.001) for _ in range(4)) for name in "QGH"}
+    cfg = {
+        "models": {"Q": {}, "G": {}, "H": {}},
+        "policies": {"vote": ["QGH"]},
+        "analysis": {"bootstrap_samples": 100, "bootstrap_seed": 1, "baselines": ["Q", "G"]},
+    }
+
+    summary = analyze([Question("dev_Art_1", "A", calls), Question("dev_Art_2", "A", other)], cfg)
+
+    row = summary["policies"]["vote QGH"]
+    assert (row["gain_over_QQQ"], row["gain_over_GGG"]) == (0, -0.5)
+    assert set(summary["further_agreement"]) == {"QH", "GH"}

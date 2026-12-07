@@ -1,7 +1,7 @@
 # Findings on the development questions, for the paper
 
 Status on 2026-12-07. Every number comes from the 423 development questions
-(the 422 that Haiku answered in full for the second model) and selects no
+(the 422 that Haiku answered in full for its view results) and selects no
 policy for the held-out questions. Each claim links to the experiment that
 supports it.
 
@@ -71,13 +71,16 @@ as fixable by a zoom
 The reviewers were Claude agents that saw the key, so the 18 is a claim to
 check by hand.
 
-**8. A second model family adds nothing to a vote here.** No mix of Gemini and
-Haiku calls beats the same number of Gemini calls; `GGGH` is 0.20 points below
-four Gemini calls (−0.64, +0.21). The two cover each other on 2.8 points of
-questions that no vote recovers
-([cross-model replay](../experiments/mmmu-dev-cross-model-vote-2026-12-07.md)).
-Haiku is 16 points weaker, so this does not test an ensemble of comparable
-models.
+**8. A cross-model vote helps only between comparably strong models, and only
+a little.** Gemini with Haiku, 16 points weaker, never beats Gemini alone
+([two-model replay](../experiments/mmmu-dev-cross-model-vote-2026-12-07.md)),
+and one call each to Qwen, Gemini and Haiku scores 1.07 points below three Qwen
+calls (−2.32, +0.17). Calling Qwen and Gemini alternately until two answers
+agree scores 88.71%, 0.77 points above Qwen alone under the same rule (+0.03,
++1.60) at 2.11 calls
+([three-model replay](../experiments/mmmu-dev-three-model-vote-2026-12-07.md)).
+That margin is the best of 24 unadjusted policies with the tie order chosen on
+the same questions, so it needs the held-out set.
 
 ## Limits to state in the paper
 
@@ -95,7 +98,8 @@ models.
   no hosted reference.
 - **Samples are independent calls.** Haiku rejects `seed`, so its samples
   differ by temperature alone.
-- **Benchmark scope.** One benchmark, multiple choice, two families. A claim
+- **Benchmark scope.** One benchmark, multiple choice, two families for the
+  views and three for the votes. A claim
   about visual TTA in general needs another benchmark where detail matters,
   such as document or chart reading.
 
@@ -113,19 +117,13 @@ for later work.
 
 1. **Review the 18 suspect keys by hand**, then report the benchmark's own
    error rate. Some of the 18 may be key faults that no method can fix.
-2. **Add a third, comparably strong model for the cross-model ensemble.** Two
-   models of unequal strength cannot outvote each other, so the fifth method of
-   the proposal is not yet tested fairly. A
-   [pilot](../experiments/mmmu-dev-third-model-pilot-2026-12-07.md) chose Qwen4
-   Max, and its [bank](../experiments/mmmu-dev-qwen4-max-answer-bank-2026-12-07.md)
-   is recorded; the three-model replay is still to be run.
-3. **Test a selector against the oracle gap.** The 2.6 and 8.5 point gaps need
+2. **Test a selector against the oracle gap.** The 2.6 and 8.5 point gaps need
    a rule from confidence, answer length or model self-report; the bank holds
    every reply to try one.
-4. **Freeze policies on the development questions, then run the held-out 565.**
+3. **Freeze policies on the development questions, then run the held-out 565.**
    Candidates: single call, four-sample vote, stop at two agreeing answers,
-   and a fixed view set.
-5. **Add a detail-dependent benchmark.** The blind run and the error review
+   a fixed view set, and Qwen with Gemini until two answers agree.
+4. **Add a detail-dependent benchmark.** The blind run and the error review
    point the same way: MMMU questions seldom depend on small regions, which
    may explain why crops do not help. V* Bench, HR-Bench, ChartQA or DocVQA
    test whether views help where detail decides the answer.
