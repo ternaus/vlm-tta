@@ -1,0 +1,36 @@
+name = "mmmu-dev-cross-model-vote-2026-12-07"
+purpose = "replay votes across the two banked model families on their recorded original-view answers"
+view = "original"
+# Samples each bank holds per question and view.
+samples = 4
+
+# Answers come from the two banks; no call is made.
+[models.G]
+name = "google/gemini-3-flash-preview"
+table = "experiments/results/mmmu-dev-gemini-flash-answer-bank-2026-12-05/calls.csv"
+
+[models.H]
+name = "anthropic/claude-haiku-4.5"
+table = "experiments/results/mmmu-dev-claude-haiku-answer-bank-2026-12-06/calls.csv"
+
+# A policy is the models called, in order. A vote tie goes to the earliest call, so Gemini, the
+# stronger model on these questions, comes first wherever both appear.
+[policies]
+vote = ["G", "H", "GG", "GH", "HH", "GGG", "GGH", "GHH", "GGGG", "GGGH", "GGHH", "GHHH", "HHHH"]
+# Stop once one letter has two votes.
+until_agreement = ["GGGG", "GGHG", "GHGG", "GHGH", "GGHH", "HHHH"]
+
+# The MMMU parts of the banks, for the gold letters.
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "876ce5cb130f7f7e290ce4d9984357737d4db5cf"
+split = "dev"
+
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "171b0ef74cd1704464e6940860968009d8cdd59a"
+split = "validation"
+
+[analysis]
+bootstrap_samples = 10000
+bootstrap_seed = 20261205

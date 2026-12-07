@@ -1,6 +1,6 @@
 # Findings on the development questions, for the paper
 
-Status on 2026-12-06. Every number comes from the 423 development questions
+Status on 2026-12-07. Every number comes from the 423 development questions
 (the 422 that Haiku answered in full for the second model) and selects no
 policy for the held-out questions. Each claim links to the experiment that
 supports it.
@@ -68,6 +68,14 @@ as fixable by a zoom
 The reviewers were Claude agents that saw the key, so the 18 is a claim to
 check by hand.
 
+**8. A second model family adds nothing to a vote here.** No mix of Gemini and
+Haiku calls beats the same number of Gemini calls; `GGGH` is 0.20 points below
+four Gemini calls (−0.64, +0.21). The two cover each other on 2.8 points of
+questions that no vote recovers
+([cross-model replay](../experiments/mmmu-dev-cross-model-vote-2026-12-07.md)).
+Haiku is 16 points weaker, so this does not test an ensemble of comparable
+models.
+
 ## Limits to state in the paper
 
 - **Resolution of the test.** With 423 questions the intervals are about ±1.2
@@ -102,9 +110,9 @@ for later work.
 
 1. **Review the 18 suspect keys by hand**, then report the benchmark's own
    error rate. Some of the 18 may be key faults that no method can fix.
-2. **Replay a cross-model ensemble.** The two banks cover the same 422
-   questions, so a vote across Gemini and Haiku costs no calls and completes
-   the five-way comparison of the proposal.
+2. **Add a third, comparably strong model for the cross-model ensemble.** Two
+   models of unequal strength cannot outvote each other, so the fifth method of
+   the proposal is not yet tested fairly.
 3. **Test a selector against the oracle gap.** The 2.6 and 8.5 point gaps need
    a rule from confidence, answer length or model self-report; the bank holds
    every reply to try one.
@@ -115,5 +123,6 @@ for later work.
    point the same way: MMMU questions seldom depend on small regions, which
    may explain why crops do not help. V* Bench, HR-Bench, ChartQA or DocVQA
    test whether views help where detail decides the answer.
-6. **Add a third family** if the second needs corroboration; Llama 4 Scout
-   would cost an estimated $2 for a full bank.
+6. **Choose that third model by accuracy.** A cheap open-weight model such as
+   Llama 4 Scout (an estimated $2 for a full bank) would repeat the lopsided
+   case.
