@@ -144,9 +144,9 @@ def extract_answer(text: str, pattern: str) -> str:
     return letters[-1].upper() if letters else ""
 
 
-def development_ids(path: Path) -> list[str]:
+def split_ids(path: Path, split: str) -> list[str]:
     with path.open(newline="") as stream:
-        return [row["mmmu_id"] for row in csv.DictReader(stream) if row["split"] == "development"]
+        return [row["mmmu_id"] for row in csv.DictReader(stream) if row["split"] == split]
 
 
 def is_question(row: dict[str, Any]) -> bool:
@@ -158,7 +158,8 @@ def read_rows(cfg: dict[str, Any]) -> list[dict[str, Any]]:
     for part in cfg["questions"]:
         source = Source(part["dataset"], part["revision"])
         if "split_cases" in part:
-            rows += source.rows(development_ids(Path(part["split_cases"]))).values()
+            ids = split_ids(Path(part["split_cases"]), part.get("cases", "development"))
+            rows += source.rows(ids).values()
         else:
             for subject in SUBJECTS:
                 rows += filter(is_question, source.subject_rows(subject, part["split"]))

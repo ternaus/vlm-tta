@@ -1,0 +1,43 @@
+name = "mmmu-heldout-claude-haiku-answer-bank-2026-12-07"
+purpose = "four independent answers to each of four views of every held-out question, under the frozen comparison"
+engine = "https://fusion.screamingface.ai"
+sdk_version = "0.1.19"
+model = "openrouter/anthropic/claude-haiku-4.5"
+# The model prompt of the published four-call vote; the question text follows in the message.
+instruction = "Answer the multiple-choice question using the image. End with ANSWER: X, where X is the letter of the correct option."
+answer_pattern = '\bANSWER:\s*([A-J])\b'
+# SHA-256 of the sorted held-out MMMU IDs, one per line with a final newline.
+sorted_ids_sha256 = "a4654ffb5440bdbc92a3f149fd3e8f636b9782d0c9bd06ca516d6686fd444302"
+
+[params]
+web_search = false
+temperature = 0.7
+max_tokens = 4096
+
+# The 565 held-out questions of the hosted validation benchmark.
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "171b0ef74cd1704464e6940860968009d8cdd59a"
+split = "validation"
+split_cases = "experiments/results/mmmu-validation-dev-holdout-split-2026-12-04/cases.csv"
+cases = "held_out"
+
+[views]
+# Every view starts from the hosted benchmark images: source bytes, or a 1,024 px PNG thumbnail.
+names = ["original", "reduced", "center", "tiles"]
+reduced_max_edge = 512
+crop_fraction = 0.6
+format = "PNG"
+
+[execution]
+samples = 4
+concurrency = 8
+timeout_s = 240
+attempts = 3
+retry_backoff_s = 20
+max_failures_in_row = 16
+use_cache = false
+# This model rejects the seed parameter with an internal error; samples differ by temperature alone.
+seeded = false
+budget_usd = 33
+order_seed = "mmmu-heldout-claude-haiku-answer-bank-2026-12-07"

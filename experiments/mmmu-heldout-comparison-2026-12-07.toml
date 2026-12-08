@@ -1,0 +1,60 @@
+name = "mmmu-heldout-comparison-2026-12-07"
+purpose = "the frozen comparison of the five methods on the held-out questions"
+# Samples each bank holds per question and view.
+samples = 4
+# Scoring refuses a run with more unanswered calls than this share in any model and view.
+max_missing_share = 0.01
+
+[models]
+G = "experiments/results/mmmu-heldout-gemini-flash-answer-bank-2026-12-07/calls.csv"
+H = "experiments/results/mmmu-heldout-claude-haiku-answer-bank-2026-12-07/calls.csv"
+Q = "experiments/results/mmmu-heldout-qwen4-max-answer-bank-2026-12-07/calls.csv"
+
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "171b0ef74cd1704464e6940860968009d8cdd59a"
+split = "validation"
+split_cases = "experiments/results/mmmu-validation-dev-holdout-split-2026-12-04/cases.csv"
+cases = "held_out"
+
+# Calls are model:view, in order; a vote tie goes to the earliest call.
+# A policy marked stop ends its calls once one letter has two votes.
+[policies]
+G_single = { calls = ["G:original"] }
+G_repeat = { calls = ["G:original", "G:original", "G:original", "G:original"] }
+G_repeat_until = { calls = ["G:original", "G:original", "G:original", "G:original"], stop = true }
+G_views = { calls = ["G:original", "G:reduced", "G:center", "G:tiles"] }
+G_views_until = { calls = ["G:original", "G:reduced", "G:center", "G:tiles"], stop = true }
+H_single = { calls = ["H:original"] }
+H_repeat = { calls = ["H:original", "H:original", "H:original", "H:original"] }
+H_repeat_until = { calls = ["H:original", "H:original", "H:original", "H:original"], stop = true }
+H_views = { calls = ["H:original", "H:reduced", "H:center", "H:tiles"] }
+H_views_until = { calls = ["H:original", "H:reduced", "H:center", "H:tiles"], stop = true }
+Q_single = { calls = ["Q:original"] }
+Q_repeat = { calls = ["Q:original", "Q:original", "Q:original", "Q:original"] }
+Q_repeat_until = { calls = ["Q:original", "Q:original", "Q:original", "Q:original"], stop = true }
+Q_views = { calls = ["Q:original", "Q:reduced", "Q:center", "Q:tiles"] }
+Q_views_until = { calls = ["Q:original", "Q:reduced", "Q:center", "Q:tiles"], stop = true }
+Q_three = { calls = ["Q:original", "Q:original", "Q:original"] }
+QGH_one_each = { calls = ["Q:original", "G:original", "H:original"] }
+QG_until = { calls = ["Q:original", "G:original", "Q:original", "G:original"], stop = true }
+
+# The confirmatory family: [policy, baseline]. Holm's rule adjusts over all of them.
+[primary]
+"Gemini: fixed views over same-image vote" = ["G_views", "G_repeat"]
+"Gemini: disagreement-triggered views over same-image stopping" = ["G_views_until", "G_repeat_until"]
+"Gemini: same-image stopping over one call" = ["G_repeat_until", "G_single"]
+"Haiku: fixed views over same-image vote" = ["H_views", "H_repeat"]
+"Haiku: disagreement-triggered views over same-image stopping" = ["H_views_until", "H_repeat_until"]
+"Haiku: same-image stopping over one call" = ["H_repeat_until", "H_single"]
+"Qwen: fixed views over same-image vote" = ["Q_views", "Q_repeat"]
+"Qwen: disagreement-triggered views over same-image stopping" = ["Q_views_until", "Q_repeat_until"]
+"Qwen: same-image stopping over one call" = ["Q_repeat_until", "Q_single"]
+"One call per family over three Qwen calls" = ["QGH_one_each", "Q_three"]
+"Qwen and Gemini over Qwen alone, both until two agree" = ["QG_until", "Q_repeat_until"]
+
+[analysis]
+bootstrap_samples = 10000
+bootstrap_seed = 20261205
+permutation_samples = 100000
+permutation_seed = 20261205

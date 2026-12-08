@@ -120,9 +120,10 @@ for later work.
 2. **Test a selector against the oracle gap.** The 2.6 and 8.5 point gaps need
    a rule from confidence, answer length or model self-report; the bank holds
    every reply to try one.
-3. **Freeze policies on the development questions, then run the held-out 565.**
-   Candidates: single call, four-sample vote, stop at two agreeing answers,
-   a fixed view set, and Qwen with Gemini until two answers agree.
+3. **Run the held-out 565 under the
+   [frozen protocol](../experiments/mmmu-heldout-comparison-2026-12-07.md).** It
+   waits for OpenMined to agree to the split. It can confirm differences of
+   about 1 to 2.5 points, larger than most seen here.
 4. **Add a detail-dependent benchmark.** The blind run and the error review
    point the same way: MMMU questions seldom depend on small regions, which
    may explain why crops do not help. V* Bench, HR-Bench, ChartQA or DocVQA
