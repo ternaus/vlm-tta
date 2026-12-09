@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import io
 import json
 from collections import Counter
@@ -15,14 +16,18 @@ from scripts.run_answer_bank import (
     Ledger,
     Task,
     chat_messages,
+    check_ids,
     extract_answer,
     fit_request,
+    image_view,
+    load_rewrites,
     model_url4,
     run_task,
     sample,
     schedule,
     select,
     summarize,
+    view_stage,
     with_candidate,
 )
 from scripts.views import Question
@@ -277,3 +282,40 @@ def test_candidate_replaces_the_model_and_only_the_params_it_names() -> None:
 
     assert (with_candidate(cfg, "a")["model"], with_candidate(cfg, "a")["params"]) == ("m/a", CFG["params"])
     assert with_candidate(cfg, "b")["params"] == {"web_search": False}
+
+
+REWRITE_CFG = CFG | {"rewrites": {"styles": ["child"]}, "instructions": {"child": "Make it simple."}}
+
+
+def test_a_rewrite_style_sends_the_original_images_and_its_own_instruction() -> None:
+    assert (image_view(REWRITE_CFG, "child"), image_view(REWRITE_CFG, "tiles")) == ("original", "tiles")
+    assert "Make it simple." in model_url4(REWRITE_CFG, 1, view_stage(REWRITE_CFG, "child"))
+    assert view_stage(REWRITE_CFG, "original") is None
+
+
+def test_schedule_sends_the_rewritten_prompt_only_for_its_style() -> None:
+    rewrites = {("dev_Art_1", "child"): "Which one, simply?"}
+
+    tasks = schedule([question()], ["original", "child"], samples=1, seed="s", rewrites=rewrites)
+
+    assert {task.view: task.question.text for task in tasks} == {"original": "Which?", "child": "Which one, simply?"}
+
+
+def test_load_rewrites_refuses_a_table_that_changed(tmp_path: Path) -> None:
+    table = tmp_path / "rewrites.csv"
+    table.write_text("mmmu_id,style,prompt\ndev_Art_1,child,Which one?\n")
+    digest = hashlib.sha256(table.read_bytes()).hexdigest()
+    cfg = {"rewrites": {"table": str(table), "sha256": digest}}
+
+    assert load_rewrites(cfg) == {("dev_Art_1", "child"): "Which one?"}
+    table.write_text("mmmu_id,style,prompt\ndev_Art_1,child,Another?\n")
+    with pytest.raises(ValueError, match="hashes to"):
+        load_rewrites(cfg)
+
+
+def test_check_ids_ignores_order_and_names_the_mismatch() -> None:
+    digest = hashlib.sha256(b"dev_Art_1\ndev_Art_2\n").hexdigest()
+
+    check_ids(["dev_Art_2", "dev_Art_1"], digest)
+    with pytest.raises(ValueError, match="Question IDs hash to"):
+        check_ids(["dev_Art_1"], digest)

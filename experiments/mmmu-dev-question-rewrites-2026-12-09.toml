@@ -1,0 +1,56 @@
+name = "mmmu-dev-question-rewrites-2026-12-09"
+purpose = "four rewrites of the question text of every development question, options not sent"
+engine = "https://fusion.screamingface.ai"
+sdk_version = "0.1.19"
+# One rewriter for every answering model; Gemini Flash is the cheapest of the three families.
+model = "openrouter/google/gemini-3-flash-preview"
+# Unused: every style carries its own instruction below.
+instruction = "Rewrite the question."
+answer_pattern = '\bANSWER:\s*([A-J])\b'
+# SHA-256 of the sorted MMMU IDs of both parts, one per line with a final newline.
+sorted_ids_sha256 = "de8c9844dca9ea72ed7c90dc9277042629766e529dcb632f958cf23b2e2faa45"
+
+[params]
+web_search = false
+temperature = 0.0
+max_tokens = 4096
+
+[rewrites]
+styles = ["child", "expert", "neutral", "restated"]
+
+# The model prompt of each style; the question text, without options, follows in the message.
+# Every style keeps numbers, units, names and image references, and must not solve the question.
+[instructions]
+child = "Rewrite the question for a ten-year-old child. Use short sentences and everyday words, and explain any technical term in plain words. Keep every number, unit, name and image reference exactly as written. The new question must ask for exactly the same thing as the original, in the same form, and must not use asterisks or other formatting symbols. Write each image reference with its angle brackets, as in the original. Do not solve the question, do not hint at the answer and do not add options. Reply with the rewritten question only."
+expert = "Rewrite the question as a professional in its field would phrase it. Use the precise technical terms of the field. Keep every number, unit, name and image reference exactly as written. The new question must ask for exactly the same thing as the original, in the same form, and must not use asterisks or other formatting symbols. Write each image reference with its angle brackets, as in the original. Do not solve the question, do not hint at the answer and do not add options. Reply with the rewritten question only."
+neutral = "Rewrite the question in different words, in the same plain register and at the same level of detail. Keep every number, unit, name and image reference exactly as written. The new question must ask for exactly the same thing as the original, in the same form, and must not use asterisks or other formatting symbols. Write each image reference with its angle brackets, as in the original. Do not solve the question, do not hint at the answer and do not add options. Reply with the rewritten question only."
+restated = "Restate the question in two short parts. First, what is given. Second, what is asked. Keep every number, unit, name and image reference exactly as written. The new question must ask for exactly the same thing as the original, in the same form, and must not use asterisks or other formatting symbols. Write each image reference with its angle brackets, as in the original. Do not solve the question, do not hint at the answer and do not add options. Reply with the restated question only."
+
+# All 141 image-bearing multiple-choice questions of MMMU dev.
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "876ce5cb130f7f7e290ce4d9984357737d4db5cf"
+split = "dev"
+
+# The 282 development questions of the hosted validation benchmark, revision 5b008891134ef4c1.
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "171b0ef74cd1704464e6940860968009d8cdd59a"
+split = "validation"
+split_cases = "experiments/results/mmmu-validation-dev-holdout-split-2026-12-04/cases.csv"
+
+[views]
+# The rewrite calls send no image; the runner reads this table for its limits.
+names = ["child", "expert", "neutral", "restated"]
+format = "PNG"
+
+[execution]
+samples = 1
+concurrency = 8
+timeout_s = 240
+attempts = 3
+retry_backoff_s = 20
+max_failures_in_row = 16
+use_cache = false
+budget_usd = 5
+order_seed = "mmmu-dev-question-rewrites-2026-12-09"

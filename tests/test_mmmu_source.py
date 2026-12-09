@@ -36,6 +36,14 @@ def test_formats_inspect_multiple_choice_prompt() -> None:
     )
 
 
+def test_a_replacement_question_keeps_the_options_verbatim() -> None:
+    row = {"question": "<image 1> Which costs?", "options": "['$6', '$7']"}
+
+    assert prompt(row, "What is the price in <image 1>?").endswith(
+        "directly.\nWhat is the price in <image 1>?\n\nA) $6\nB) $7"
+    )
+
+
 def test_keeps_source_bytes_of_an_image_that_fits() -> None:
     raw = png((1024, 300))
 

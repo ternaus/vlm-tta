@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 from scripts.analyze_answer_bank import Question
-from scripts.analyze_held_out import analyze, holm, padded, permutation_p
+from scripts.analyze_held_out import analyze, holm, listed, padded, permutation_p
 from scripts.analyze_vote_budget import Call
 
 
@@ -41,3 +41,8 @@ def test_analysis_reports_primary_comparisons_with_and_without_incomplete_questi
     assert summary["primary"]["tiles over original"]["difference"] == 0
     assert summary["complete_cases"]["questions"] == 1
     assert summary["complete_cases"]["primary"]["tiles over original"]["difference"] == 1
+
+
+def test_a_model_may_take_its_views_from_several_tables() -> None:
+    assert listed("a.csv") == ["a.csv"]
+    assert listed(["a.csv", "b.csv"]) == ["a.csv", "b.csv"]

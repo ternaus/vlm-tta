@@ -1,4 +1,4 @@
-"""Score the frozen policies and primary comparisons of the held-out evaluation.
+"""Score the frozen policies and primary comparisons of a comparison configuration.
 
 A policy is a sequence of calls, each written `model:view`, with optional stopping once one letter
 has two votes. It is replayed over every combination of the recorded samples. A call that never
@@ -39,10 +39,15 @@ def padded(found: Sequence[Call], samples: int) -> tuple[Call, ...]:
     return (*found, *(Call("", 0.0) for _ in range(samples - len(found))))
 
 
+def listed(paths: str | list[str]) -> list[str]:
+    """A model's tables: one path, or several that together hold its views."""
+    return [paths] if isinstance(paths, str) else paths
+
+
 def load_questions(cfg: dict[str, Any]) -> tuple[list[Question], dict[str, int]]:
     """Every configured question with its calls, and the number of unanswered calls per `model:view`."""
     keys = sorted({key for policy in cfg["policies"].values() for key in policy["calls"]})
-    tables = {model: read_calls([Path(table)])[0] for model, table in cfg["models"].items()}
+    tables = {model: read_calls([Path(table) for table in listed(paths)])[0] for model, paths in cfg["models"].items()}
     questions = []
     missing: Counter[str] = Counter()
     for row in read_rows(cfg):

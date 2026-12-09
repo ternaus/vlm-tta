@@ -7,6 +7,9 @@ the model where the answer lies, in a call of its own, and crops there. Every at
 `<output>/calls.jsonl`; a rerun skips the calls that already have an answer. Failed calls are
 retried up to `attempts` times in all, and every attempt is kept.
 
+A view named in `[rewrites] styles` sends the original images with the question rewritten in that
+style, read from a pinned table; the options stay as the benchmark gives them.
+
 `run` makes the calls; `summarize` writes one row per answered call to a CSV table.
 """
 
@@ -24,7 +27,7 @@ import re
 import time
 import tomllib
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -70,6 +73,7 @@ SUBJECTS = [
     "Sociology",
 ]
 PROGRESS_INTERVAL = 100
+ORIGINAL = "original"
 SHRINK = 0.85
 MIN_SCALE = 0.4
 TABLE_FIELDS = [
@@ -117,6 +121,11 @@ def chat_messages(parts: list[Part], text: str) -> list[dict[str, Any]]:
     return [{"role": "user", "content": [*content, {"type": "text", "text": text}]}]
 
 
+def image_view(cfg: dict[str, Any], view: str) -> str:
+    """The view that builds the images: a rewrite style sends the original images."""
+    return ORIGINAL if view in cfg.get("rewrites", {}).get("styles", ()) else view
+
+
 def fit_request(
     question: Question, view: str, cfg: dict[str, Any], boxes: dict[int, list[float]] | None
 ) -> tuple[list[Part], float]:
@@ -137,6 +146,12 @@ def model_url4(cfg: dict[str, Any], seed: int, stage: dict[str, Any] | None = No
     if cfg["execution"].get("seeded", True):
         params.append(f"seed={seed}")
     return f"(model_1:0.0:/{cfg['model']}?{'&'.join(params)}&q=($input)!'{stage['instruction']}')!'$model_1'"
+
+
+def view_stage(cfg: dict[str, Any], view: str) -> dict[str, Any] | None:
+    """The stage of a view that has an instruction of its own, as the rewrite styles do."""
+    instruction = cfg.get("instructions", {}).get(view)
+    return None if instruction is None else cfg | {"instruction": instruction}
 
 
 def extract_answer(text: str, pattern: str) -> str:
@@ -202,17 +217,52 @@ def load_questions(cfg: dict[str, Any]) -> list[Question]:
     questions = select(questions, cfg.get("question_filter", "all"))
     if "sample_size" in cfg:
         questions = sample(questions, cfg["sample_size"], cfg["sample_seed"])
-    ids = sorted(question.mmmu_id for question in questions)
-    digest = hashlib.sha256("".join(f"{i}\n" for i in ids).encode()).hexdigest()
-    if digest != cfg["sorted_ids_sha256"]:
-        msg = f"Question IDs hash to {digest}, not {cfg['sorted_ids_sha256']}"
-        raise ValueError(msg)
+    check_ids([question.mmmu_id for question in questions], cfg["sorted_ids_sha256"])
     return questions
 
 
-def schedule(questions: list[Question], views: list[str], samples: int, seed: str) -> list[Task]:
-    """Every (question, view, sample) call in a fixed pseudo-random order, so arms share drift."""
-    tasks = [Task(question, view, sample) for question in questions for view in views for sample in range(samples)]
+def check_ids(mmmu_ids: list[str], expected: str) -> None:
+    digest = hashlib.sha256("".join(f"{i}\n" for i in sorted(mmmu_ids)).encode()).hexdigest()
+    if digest != expected:
+        msg = f"Question IDs hash to {digest}, not {expected}"
+        raise ValueError(msg)
+
+
+def load_rewrites(cfg: dict[str, Any]) -> dict[tuple[str, str], str]:
+    """The prompt of every (question, style) in the pinned rewrite table."""
+    path = Path(cfg["rewrites"]["table"])
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != cfg["rewrites"]["sha256"]:
+        msg = f"{path} hashes to {digest}, not {cfg['rewrites']['sha256']}"
+        raise ValueError(msg)
+    with path.open(newline="") as stream:
+        return {(row["mmmu_id"], row["style"]): row["prompt"] for row in csv.DictReader(stream)}
+
+
+def schedule(
+    questions: list[Question],
+    views: list[str],
+    samples: int,
+    seed: str,
+    rewrites: dict[tuple[str, str], str] | None = None,
+) -> list[Task]:
+    """Every (question, view, sample) call in a fixed pseudo-random order, so arms share drift.
+
+    A view that has a rewrite for the question sends the rewritten prompt.
+    """
+    rewrites = rewrites or {}
+    tasks = [
+        Task(
+            replace(question, text=rewrites[question.mmmu_id, view])
+            if (question.mmmu_id, view) in rewrites
+            else question,
+            view,
+            sample,
+        )
+        for question in questions
+        for view in views
+        for sample in range(samples)
+    ]
     return sorted(tasks, key=lambda task: hashlib.sha256(f"{seed}:{task.key}".encode()).hexdigest())
 
 
@@ -311,13 +361,15 @@ async def call(client: sf.AsyncClient, task: Task, cfg: dict[str, Any], attempt:
         if task.view == LOCALIZED:
             record["localization"] = await localize(client, task, cfg)
             boxes = record["localization"]["boxes"]
-        parts, record["edge_scale"] = fit_request(task.question, task.view, cfg, boxes)
+        parts, record["edge_scale"] = fit_request(task.question, image_view(cfg, task.view), cfg, boxes)
         messages = chat_messages(parts, task.question.text)
         images = [part for part in parts if isinstance(part, bytes)]
         record["crops"] = max(len(images) - len(task.question.images), 0)
         record["images"] = [{"bytes": len(image), "sha256": hashlib.sha256(image).hexdigest()} for image in images]
         record["request_body_bytes"] = len(json.dumps(messages))
-        record["response"] = await complete(client, cfg, model_url4(cfg, task.sample), messages)
+        record["response"] = await complete(
+            client, cfg, model_url4(cfg, task.sample, view_stage(cfg, task.view)), messages
+        )
     except sf.AuthenticationError:
         raise
     except sf.ScreamingFaceError as error:
@@ -327,7 +379,11 @@ async def call(client: sf.AsyncClient, task: Task, cfg: dict[str, Any], attempt:
 
 
 async def run_task(
-    client: sf.AsyncClient, task: Task, cfg: dict[str, Any], ledger: Ledger, gate: asyncio.Semaphore
+    client: sf.AsyncClient,
+    task: Task,
+    cfg: dict[str, Any],
+    ledger: Ledger,
+    gate: asyncio.Semaphore,
 ) -> None:
     execution = cfg["execution"]
     async with gate:
@@ -422,11 +478,12 @@ def main() -> None:
         if sf.__version__ != cfg["sdk_version"]:
             parser.error(f"Use ScreamingFace SDK {cfg['sdk_version']}.")
         questions = load_questions(cfg)
+        rewrites = load_rewrites(cfg) if "rewrites" in cfg else None
         if args.only:
             wanted = set(args.only.split(","))
             questions = [question for question in questions if question.mmmu_id in wanted]
         execution = cfg["execution"]
-        tasks = schedule(questions, cfg["views"]["names"], execution["samples"], execution["order_seed"])
+        tasks = schedule(questions, cfg["views"]["names"], execution["samples"], execution["order_seed"], rewrites)
         ledger = asyncio.run(run(cfg, tasks, args.output))
         LOGGER.info("Finished; $%s spent in all.", ledger.spent)
     LOGGER.info("%s", json.dumps(summarize(cfg, args.output), indent=2))

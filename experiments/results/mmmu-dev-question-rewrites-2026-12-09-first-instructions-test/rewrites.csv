@@ -1,0 +1,83 @@
+mmmu_id,style,attempt,question,prompt,failed_checks,cost_usd
+dev_Art_1,child,1,"Look at **<image 1>**. This painting was made by an artist named Mark Gertler. You can see it at the Touchstones Rochdale museum.
+
+Mark Gertler was in a relationship with another artist. This person was part of the Bloomsbury group (a famous group of friends who were all writers and artists). Who was this artist?","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Look at **<image 1>**. This painting was made by an artist named Mark Gertler. You can see it at the Touchstones Rochdale museum.
+
+Mark Gertler was in a relationship with another artist. This person was part of the Bloomsbury group (a famous group of friends who were all writers and artists). Who was this artist?
+
+A) Vanessa Bell
+B) Eileen Agar
+C) Dora Carrington
+D) Leonora Carrington",,0.0002675
+dev_Art_1,expert,1,"Identify the artist associated with the Bloomsbury Group who maintained a documented romantic relationship with Mark Gertler, the creator of the work <image 1> currently held in the permanent collection of Touchstones Rochdale.","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Identify the artist associated with the Bloomsbury Group who maintained a documented romantic relationship with Mark Gertler, the creator of the work <image 1> currently held in the permanent collection of Touchstones Rochdale.
+
+A) Vanessa Bell
+B) Eileen Agar
+C) Dora Carrington
+D) Leonora Carrington",,0.0001745
+dev_Art_1,neutral,1,Mark Gertler's <image 1> is located at the Touchstones Rochdale museum. Which member of the Bloomsbury group was romantically involved with Gertler?,"Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Mark Gertler's <image 1> is located at the Touchstones Rochdale museum. Which member of the Bloomsbury group was romantically involved with Gertler?
+
+A) Vanessa Bell
+B) Eileen Agar
+C) Dora Carrington
+D) Leonora Carrington",,0.0001525
+dev_Art_1,restated,1,"Given: <image 1> by Mark Gertler, which can be found in the Touchstones Rochdale museum.
+
+Asked: Which artist belonging to the Bloomsbury group was Gertler in a relationship with?","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Given: <image 1> by Mark Gertler, which can be found in the Touchstones Rochdale museum.
+
+Asked: Which artist belonging to the Bloomsbury group was Gertler in a relationship with?
+
+A) Vanessa Bell
+B) Eileen Agar
+C) Dora Carrington
+D) Leonora Carrington",,0.0001775
+dev_Art_2,child,1,Look at **<image 1>**. One of these pictures was made by a computer using AI (Artificial Intelligence). AI is a smart computer program that can create new art on its own. Which picture did the computer make?,"Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Look at **<image 1>**. One of these pictures was made by a computer using AI (Artificial Intelligence). AI is a smart computer program that can create new art on its own. Which picture did the computer make?
+
+A) The left one.
+B) The right one.
+C) Both images
+D) Neither image",,0.0001775
+dev_Art_2,expert,1,Identify the presence of synthetic artifacts or generative adversarial network (GAN) signatures within the visual data of <image 1> to determine its provenance as an AI-generated output.,"Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Identify the presence of synthetic artifacts or generative adversarial network (GAN) signatures within the visual data of <image 1> to determine its provenance as an AI-generated output.
+
+A) The left one.
+B) The right one.
+C) Both images
+D) Neither image",,0.0001415
+dev_Art_2,neutral,1,"In <image 1>, which of the pictures was created using AI?","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+In <image 1>, which of the pictures was created using AI?
+
+A) The left one.
+B) The right one.
+C) Both images
+D) Neither image",,0.0000805
+dev_Art_2,restated,1,"Given: <image 1>.
+Asked: Which image was generated by AI?","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Given: <image 1>.
+Asked: Which image was generated by AI?
+
+A) The left one.
+B) The right one.
+C) Both images
+D) Neither image",,0.0000875

@@ -1,0 +1,81 @@
+name = "mmmu-dev-rewrite-comparison-2026-12-09"
+purpose = "the question-rewrite views against same-image resampling on the development questions"
+# Samples each bank holds per question and view.
+samples = 4
+# Scoring refuses a run with more unanswered calls than this share in any model and view.
+max_missing_share = 0.01
+
+# Each model's original-view samples come from its earlier development bank, the rewrite views from the new one.
+[models]
+G = ["experiments/results/mmmu-dev-gemini-flash-answer-bank-2026-12-05/calls.csv", "experiments/results/mmmu-dev-gemini-flash-rewrite-bank-2026-12-09/calls.csv"]
+H = ["experiments/results/mmmu-dev-claude-haiku-answer-bank-2026-12-06/calls.csv", "experiments/results/mmmu-dev-claude-haiku-rewrite-bank-2026-12-09/calls.csv"]
+Q = ["experiments/results/mmmu-dev-qwen4-max-answer-bank-2026-12-07/calls.csv", "experiments/results/mmmu-dev-qwen4-max-rewrite-bank-2026-12-09/calls.csv"]
+
+# All 141 image-bearing multiple-choice questions of MMMU dev.
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "876ce5cb130f7f7e290ce4d9984357737d4db5cf"
+split = "dev"
+
+# The 282 development questions of the hosted validation benchmark, revision 5b008891134ef4c1.
+[[questions]]
+dataset = "MMMU/MMMU"
+revision = "171b0ef74cd1704464e6940860968009d8cdd59a"
+split = "validation"
+split_cases = "experiments/results/mmmu-validation-dev-holdout-split-2026-12-04/cases.csv"
+
+# Calls are model:view, in order; a vote tie goes to the earliest call.
+# A policy marked stop ends its calls once one letter has two votes.
+# text4 is the original and the three style rewrites; neutral4 is the original and three neutral rewrites.
+[policies]
+G_single = { calls = ["G:original"] }
+G_repeat = { calls = ["G:original", "G:original", "G:original", "G:original"] }
+G_repeat_until = { calls = ["G:original", "G:original", "G:original", "G:original"], stop = true }
+G_text4 = { calls = ["G:original", "G:child", "G:expert", "G:restated"] }
+G_text4_until = { calls = ["G:original", "G:child", "G:expert", "G:restated"], stop = true }
+G_neutral4 = { calls = ["G:original", "G:neutral", "G:neutral", "G:neutral"] }
+G_child = { calls = ["G:child"] }
+G_expert = { calls = ["G:expert"] }
+G_neutral = { calls = ["G:neutral"] }
+G_restated = { calls = ["G:restated"] }
+H_single = { calls = ["H:original"] }
+H_repeat = { calls = ["H:original", "H:original", "H:original", "H:original"] }
+H_repeat_until = { calls = ["H:original", "H:original", "H:original", "H:original"], stop = true }
+H_text4 = { calls = ["H:original", "H:child", "H:expert", "H:restated"] }
+H_text4_until = { calls = ["H:original", "H:child", "H:expert", "H:restated"], stop = true }
+H_neutral4 = { calls = ["H:original", "H:neutral", "H:neutral", "H:neutral"] }
+H_child = { calls = ["H:child"] }
+H_expert = { calls = ["H:expert"] }
+H_neutral = { calls = ["H:neutral"] }
+H_restated = { calls = ["H:restated"] }
+Q_single = { calls = ["Q:original"] }
+Q_repeat = { calls = ["Q:original", "Q:original", "Q:original", "Q:original"] }
+Q_repeat_until = { calls = ["Q:original", "Q:original", "Q:original", "Q:original"], stop = true }
+Q_text4 = { calls = ["Q:original", "Q:child", "Q:expert", "Q:restated"] }
+Q_text4_until = { calls = ["Q:original", "Q:child", "Q:expert", "Q:restated"], stop = true }
+Q_neutral4 = { calls = ["Q:original", "Q:neutral", "Q:neutral", "Q:neutral"] }
+Q_child = { calls = ["Q:child"] }
+Q_expert = { calls = ["Q:expert"] }
+Q_neutral = { calls = ["Q:neutral"] }
+Q_restated = { calls = ["Q:restated"] }
+
+# The confirmatory family: [policy, baseline]. Holm's rule adjusts over all of them.
+[primary]
+"Gemini: four text variants over same-image vote" = ["G_text4", "G_repeat"]
+"Gemini: disagreement-triggered text variants over same-image stopping" = ["G_text4_until", "G_repeat_until"]
+"Gemini: neutral rewrites over same-image vote" = ["G_neutral4", "G_repeat"]
+"Gemini: style variants over neutral rewrites" = ["G_text4", "G_neutral4"]
+"Haiku: four text variants over same-image vote" = ["H_text4", "H_repeat"]
+"Haiku: disagreement-triggered text variants over same-image stopping" = ["H_text4_until", "H_repeat_until"]
+"Haiku: neutral rewrites over same-image vote" = ["H_neutral4", "H_repeat"]
+"Haiku: style variants over neutral rewrites" = ["H_text4", "H_neutral4"]
+"Qwen: four text variants over same-image vote" = ["Q_text4", "Q_repeat"]
+"Qwen: disagreement-triggered text variants over same-image stopping" = ["Q_text4_until", "Q_repeat_until"]
+"Qwen: neutral rewrites over same-image vote" = ["Q_neutral4", "Q_repeat"]
+"Qwen: style variants over neutral rewrites" = ["Q_text4", "Q_neutral4"]
+
+[analysis]
+bootstrap_samples = 10000
+bootstrap_seed = 20261205
+permutation_samples = 100000
+permutation_seed = 20261205

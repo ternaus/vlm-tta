@@ -91,8 +91,13 @@ def stem(row: dict[str, Any]) -> str:
     return f"{row['question']}\n\n{lettered_options(row)}"
 
 
-def prompt(row: dict[str, Any]) -> str:
-    return PROMPT.format(letters=",".join(letters(row)), question=row["question"], options=lettered_options(row))
+def prompt(row: dict[str, Any], question: str | None = None) -> str:
+    """The hosted benchmark's prompt; `question` replaces the row's question text, the options stay verbatim."""
+    return PROMPT.format(
+        letters=",".join(letters(row)),
+        question=row["question"] if question is None else question,
+        options=lettered_options(row),
+    )
 
 
 def benchmark_image(raw: bytes) -> bytes:

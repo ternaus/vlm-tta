@@ -1,0 +1,157 @@
+mmmu_id,style,attempt,question,prompt,failed_checks,cost_usd
+dev_Art_1,child,1,Look at image 1. This painting was made by an artist named Mark Gertler. You can see it at the Touchstones Rochdale museum. Mark Gertler was in a romantic relationship with another artist. This person was part of a famous team of writers and painters called the Bloomsbury group. What is the name of the artist he was in a relationship with?,"Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Look at image 1. This painting was made by an artist named Mark Gertler. You can see it at the Touchstones Rochdale museum. Mark Gertler was in a romantic relationship with another artist. This person was part of a famous team of writers and painters called the Bloomsbury group. What is the name of the artist he was in a relationship with?
+
+A) Vanessa Bell
+B) Eileen Agar
+C) Dora Carrington
+D) Leonora Carrington",drops_image_reference,0.000287
+dev_Art_1,expert,1,"The work designated as image 1, executed by Mark Gertler and currently held in the permanent collection of Touchstones Rochdale, serves as a focal point for examining the artist's biographical associations within the British avant-garde. Identify the specific artist associated with the Bloomsbury Group with whom Gertler maintained a significant romantic relationship.","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+The work designated as image 1, executed by Mark Gertler and currently held in the permanent collection of Touchstones Rochdale, serves as a focal point for examining the artist's biographical associations within the British avant-garde. Identify the specific artist associated with the Bloomsbury Group with whom Gertler maintained a significant romantic relationship.
+
+A) Vanessa Bell
+B) Eileen Agar
+C) Dora Carrington
+D) Leonora Carrington",drops_image_reference,0.00026
+dev_Art_1,neutral,1,"Mark Gertler's work, shown in <image 1>, is located at the Touchstones Rochdale museum. What was the name of the Bloomsbury group artist who had a relationship with Gertler?","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Mark Gertler's work, shown in <image 1>, is located at the Touchstones Rochdale museum. What was the name of the Bloomsbury group artist who had a relationship with Gertler?
+
+A) Vanessa Bell
+B) Eileen Agar
+C) Dora Carrington
+D) Leonora Carrington",,0.000187
+dev_Art_1,restated,1,"Given: image 1 by Mark Gertler can be found in the Touchstones Rochdale museum.
+
+Asked: Which artist belonging to the Bloomsbury group was Gertler in a relationship with?","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Given: image 1 by Mark Gertler can be found in the Touchstones Rochdale museum.
+
+Asked: Which artist belonging to the Bloomsbury group was Gertler in a relationship with?
+
+A) Vanessa Bell
+B) Eileen Agar
+C) Dora Carrington
+D) Leonora Carrington",drops_image_reference,0.000179
+dev_Art_2,child,1,Look at image 1. One of these pictures was made by a computer using AI (Artificial Intelligence). AI is a special program that can create new art on its own. Which image was made by the computer?,"Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Look at image 1. One of these pictures was made by a computer using AI (Artificial Intelligence). AI is a special program that can create new art on its own. Which image was made by the computer?
+
+A) The left one.
+B) The right one.
+C) Both images
+D) Neither image",drops_image_reference,0.000182
+dev_Art_2,expert,1,Identify the synthetic artifact or generative model output present in <image 1>.,"Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Identify the synthetic artifact or generative model output present in <image 1>.
+
+A) The left one.
+B) The right one.
+C) Both images
+D) Neither image",,0.000095
+dev_Art_2,neutral,1,"In <image 1>, which picture was created using AI?","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+In <image 1>, which picture was created using AI?
+
+A) The left one.
+B) The right one.
+C) Both images
+D) Neither image",,0.000088
+dev_Art_2,restated,1,"Given: image 1.
+Asked: Which image was generated by AI?","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Given: image 1.
+Asked: Which image was generated by AI?
+
+A) The left one.
+B) The right one.
+C) Both images
+D) Neither image",drops_image_reference,0.000098
+dev_Art_3,child,1,Look at image 1. When was this coin made?,"Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Look at image 1. When was this coin made?
+
+A) Agnew Clinic
+B) I and the Village
+C) Five Bathing Women at a Lake
+D) Skull with Burning Cigarette",drops_image_reference,0.000087
+dev_Art_3,expert,1,Identify the specific chronological period or historical era during which the numismatic specimen depicted in image 1 was minted.,"Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Identify the specific chronological period or historical era during which the numismatic specimen depicted in image 1 was minted.
+
+A) Agnew Clinic
+B) I and the Village
+C) Five Bathing Women at a Lake
+D) Skull with Burning Cigarette",drops_image_reference,0.000114
+dev_Art_3,neutral,1,In what year was <image 1> produced?,"Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+In what year was <image 1> produced?
+
+A) Agnew Clinic
+B) I and the Village
+C) Five Bathing Women at a Lake
+D) Skull with Burning Cigarette",,0.00008
+dev_Art_3,restated,1,"Given: image 1.
+Asked: When was image 1 coined?","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Given: image 1.
+Asked: When was image 1 coined?
+
+A) Agnew Clinic
+B) I and the Village
+C) Five Bathing Women at a Lake
+D) Skull with Burning Cigarette",drops_image_reference,0.000096
+dev_Art_4,child,1,"Look at the bronze statue in image 1. It was made by William Lamb and shows a poet named Violet Jacob. She wrote a famous poem that was later turned into a song. This song was played by Jim Reid and many other bands like Battlefield Band, Malinky, and Frightened Rabbit with Lau and Jim Malcolm. What is the name of this poem?","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Look at the bronze statue in image 1. It was made by William Lamb and shows a poet named Violet Jacob. She wrote a famous poem that was later turned into a song. This song was played by Jim Reid and many other bands like Battlefield Band, Malinky, and Frightened Rabbit with Lau and Jim Malcolm. What is the name of this poem?
+
+A) Glory
+B) The Wild Geese
+C) The Field by the Lirk o' the Hill
+D) The Rowan",drops_image_reference,0.000297
+dev_Art_4,expert,1,"Identify the specific poem by the Angus-based author Violet Jacob, depicted in the William Lamb bronze sculpture in image 1, that was adapted into a musical composition by Jim Reid and subsequently featured in the discographies of the Battlefield Band, Malinky, and the collaboration between Frightened Rabbit, Lau, and Jim Malcolm.","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Identify the specific poem by the Angus-based author Violet Jacob, depicted in the William Lamb bronze sculpture in image 1, that was adapted into a musical composition by Jim Reid and subsequently featured in the discographies of the Battlefield Band, Malinky, and the collaboration between Frightened Rabbit, Lau, and Jim Malcolm.
+
+A) Glory
+B) The Wild Geese
+C) The Field by the Lirk o' the Hill
+D) The Rowan",drops_image_reference,0.000267
+dev_Art_4,neutral,1,"This bronze work by William Lamb shown in image 1 depicts the poet Violet Jacob from Angus. One of her poems was adapted into a song by Jim Reid and has been played and recorded by several artists, such as Battlefield Band, Malinky, and a collaboration between Frightened Rabbit, Lau, and Jim Malcolm. Which poem is it?","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+This bronze work by William Lamb shown in image 1 depicts the poet Violet Jacob from Angus. One of her poems was adapted into a song by Jim Reid and has been played and recorded by several artists, such as Battlefield Band, Malinky, and a collaboration between Frightened Rabbit, Lau, and Jim Malcolm. Which poem is it?
+
+A) Glory
+B) The Wild Geese
+C) The Field by the Lirk o' the Hill
+D) The Rowan",drops_image_reference,0.000278
+dev_Art_4,restated,1,"Given: A William Lamb bronze sculpture of Angus poet Violet Jacob, as shown in image 1.
+
+Asked: Which of her poems was set to music by Jim Reid and performed and recorded by various other musicians, including Battlefield Band, Malinky, and Frightened Rabbit with Lau and Jim Malcolm?","Answer the following multiple choice question. The entire content of your response should be of the following format: 'ANSWER: $LETTER' (without quotes) where LETTER is one of A,B,C,D.
+
+Answer with the option's letter from the given choices directly.
+Given: A William Lamb bronze sculpture of Angus poet Violet Jacob, as shown in image 1.
+
+Asked: Which of her poems was set to music by Jim Reid and performed and recorded by various other musicians, including Battlefield Band, Malinky, and Frightened Rabbit with Lau and Jim Malcolm?
+
+A) Glory
+B) The Wild Geese
+C) The Field by the Lirk o' the Hill
+D) The Rowan",drops_image_reference,0.000255
