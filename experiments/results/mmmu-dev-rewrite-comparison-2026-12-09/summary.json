@@ -1,0 +1,379 @@
+{
+  "questions": 423,
+  "unanswered_calls": {},
+  "policies": {
+    "G_single": {
+      "accuracy": 0.8605200945626478,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.001492100265957447
+    },
+    "G_repeat": {
+      "accuracy": 0.8693853427895981,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.005968401063829788
+    },
+    "G_repeat_until": {
+      "accuracy": 0.8693853427895981,
+      "calls_per_question": 2.0721040189125297,
+      "cost_per_question_usd": 0.003126057427107959
+    },
+    "G_text4": {
+      "accuracy": 0.8642139479905437,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.006027381235224586
+    },
+    "G_text4_until": {
+      "accuracy": 0.8666057180851063,
+      "calls_per_question": 2.0997340425531914,
+      "cost_per_question_usd": 0.0031887894134160757
+    },
+    "G_neutral4": {
+      "accuracy": 0.8674645390070922,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.0059868768617021275
+    },
+    "G_child": {
+      "accuracy": 0.8481087470449172,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.0015129697399527185
+    },
+    "G_expert": {
+      "accuracy": 0.8540189125295509,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.0015183650118203308
+    },
+    "G_neutral": {
+      "accuracy": 0.857565011820331,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.001498258865248227
+    },
+    "G_restated": {
+      "accuracy": 0.8486997635933806,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.00150394621749409
+    },
+    "H_single": {
+      "accuracy": 0.6968085106382979,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.0022149722222222223
+    },
+    "H_repeat": {
+      "accuracy": 0.706855791962175,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.00885988888888889
+    },
+    "H_repeat_until": {
+      "accuracy": 0.706855791962175,
+      "calls_per_question": 2.189913317572892,
+      "cost_per_question_usd": 0.0049339137115839244
+    },
+    "H_text4": {
+      "accuracy": 0.7060246749408984,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.008942694444444444
+    },
+    "H_text4_until": {
+      "accuracy": 0.7032912234042553,
+      "calls_per_question": 2.254654255319149,
+      "cost_per_question_usd": 0.005114638020833334
+    },
+    "H_neutral4": {
+      "accuracy": 0.6966607565011821,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.008844271867612294
+    },
+    "H_child": {
+      "accuracy": 0.6708037825059102,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.002227894208037825
+    },
+    "H_expert": {
+      "accuracy": 0.6796690307328606,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.002319674940898345
+    },
+    "H_neutral": {
+      "accuracy": 0.6648936170212766,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.002209766548463357
+    },
+    "H_restated": {
+      "accuracy": 0.6767139479905437,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.002180153073286052
+    },
+    "Q_single": {
+      "accuracy": 0.8782505910165485,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.0027235411879432624
+    },
+    "Q_repeat": {
+      "accuracy": 0.8794326241134752,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.01089416475177305
+    },
+    "Q_repeat_until": {
+      "accuracy": 0.8794326241134752,
+      "calls_per_question": 2.0480693459416863,
+      "cost_per_question_usd": 0.005908626513002364
+    },
+    "Q_text4": {
+      "accuracy": 0.8792756353427896,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.011164090576241134
+    },
+    "Q_text4_until": {
+      "accuracy": 0.8777242169030733,
+      "calls_per_question": 2.0556294326241136,
+      "cost_per_question_usd": 0.006008457057014627
+    },
+    "Q_neutral4": {
+      "accuracy": 0.8885933806146572,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.011190886134751775
+    },
+    "Q_child": {
+      "accuracy": 0.8687943262411347,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.002793021054964539
+    },
+    "Q_expert": {
+      "accuracy": 0.8587470449172577,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.0028527573581560283
+    },
+    "Q_neutral": {
+      "accuracy": 0.8823877068557919,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.002822448315602837
+    },
+    "Q_restated": {
+      "accuracy": 0.8764775413711584,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.002794770975177305
+    }
+  },
+  "primary": {
+    "Gemini: four text variants over same-image vote": {
+      "difference": -0.005171394799054373,
+      "ci95": [
+        -0.016807033096926716,
+        0.005466903073286052
+      ],
+      "p": 0.38097619023809765,
+      "p_holm": 1.0
+    },
+    "Gemini: disagreement-triggered text variants over same-image stopping": {
+      "difference": -0.002779624704491726,
+      "ci95": [
+        -0.015865562204491725,
+        0.00982565011820331
+      ],
+      "p": 0.6820031799682004,
+      "p_holm": 1.0
+    },
+    "Gemini: neutral rewrites over same-image vote": {
+      "difference": -0.0019208037825059101,
+      "ci95": [
+        -0.018173758865248225,
+        0.013593380614657211
+      ],
+      "p": 0.8282417175828242,
+      "p_holm": 1.0
+    },
+    "Gemini: style variants over neutral rewrites": {
+      "difference": -0.0032505910165484633,
+      "ci95": [
+        -0.013482565011820331,
+        0.006686798167848686
+      ],
+      "p": 0.5322146778532215,
+      "p_holm": 1.0
+    },
+    "Haiku: four text variants over same-image vote": {
+      "difference": -0.0008311170212765958,
+      "ci95": [
+        -0.014932633348108746,
+        0.013445857343380612
+      ],
+      "p": 0.9110208897911021,
+      "p_holm": 1.0
+    },
+    "Haiku: disagreement-triggered text variants over same-image stopping": {
+      "difference": -0.0035645685579196217,
+      "ci95": [
+        -0.021000018469267138,
+        0.014166389627659568
+      ],
+      "p": 0.6971730282697173,
+      "p_holm": 1.0
+    },
+    "Haiku: neutral rewrites over same-image vote": {
+      "difference": -0.010195035460992909,
+      "ci95": [
+        -0.02925531914893617,
+        0.008421985815602837
+      ],
+      "p": 0.3041669583304167,
+      "p_holm": 1.0
+    },
+    "Haiku: style variants over neutral rewrites": {
+      "difference": 0.009363918439716313,
+      "ci95": [
+        -0.004165050605791963,
+        0.023502373300827422
+      ],
+      "p": 0.18443815561844382,
+      "p_holm": 1.0
+    },
+    "Qwen: four text variants over same-image vote": {
+      "difference": -0.0001569887706855792,
+      "ci95": [
+        -0.0055130762411347515,
+        0.004977467494089834
+      ],
+      "p": 0.958660413395866,
+      "p_holm": 1.0
+    },
+    "Qwen: disagreement-triggered text variants over same-image stopping": {
+      "difference": -0.0017084072104018913,
+      "ci95": [
+        -0.008274231678486997,
+        0.004284869976359338
+      ],
+      "p": 0.6185638143618564,
+      "p_holm": 1.0
+    },
+    "Qwen: neutral rewrites over same-image vote": {
+      "difference": 0.009160756501182032,
+      "ci95": [
+        -0.0017730496453900709,
+        0.02127659574468085
+      ],
+      "p": 0.13754862451375485,
+      "p_holm": 1.0
+    },
+    "Qwen: style variants over neutral rewrites": {
+      "difference": -0.009317745271867612,
+      "ci95": [
+        -0.019993212544326244,
+        0.000591016548463357
+      ],
+      "p": 0.07532924670753292,
+      "p_holm": 0.903950960490395
+    }
+  },
+  "complete_cases": {
+    "questions": 423,
+    "primary": {
+      "Gemini: four text variants over same-image vote": {
+        "difference": -0.005171394799054373,
+        "ci95": [
+          -0.016807033096926716,
+          0.005466903073286052
+        ],
+        "p": 0.38097619023809765,
+        "p_holm": 1.0
+      },
+      "Gemini: disagreement-triggered text variants over same-image stopping": {
+        "difference": -0.002779624704491726,
+        "ci95": [
+          -0.015865562204491725,
+          0.00982565011820331
+        ],
+        "p": 0.6820031799682004,
+        "p_holm": 1.0
+      },
+      "Gemini: neutral rewrites over same-image vote": {
+        "difference": -0.0019208037825059101,
+        "ci95": [
+          -0.018173758865248225,
+          0.013593380614657211
+        ],
+        "p": 0.8282417175828242,
+        "p_holm": 1.0
+      },
+      "Gemini: style variants over neutral rewrites": {
+        "difference": -0.0032505910165484633,
+        "ci95": [
+          -0.013482565011820331,
+          0.006686798167848686
+        ],
+        "p": 0.5322146778532215,
+        "p_holm": 1.0
+      },
+      "Haiku: four text variants over same-image vote": {
+        "difference": -0.0008311170212765958,
+        "ci95": [
+          -0.014932633348108746,
+          0.013445857343380612
+        ],
+        "p": 0.9110208897911021,
+        "p_holm": 1.0
+      },
+      "Haiku: disagreement-triggered text variants over same-image stopping": {
+        "difference": -0.0035645685579196217,
+        "ci95": [
+          -0.021000018469267138,
+          0.014166389627659568
+        ],
+        "p": 0.6971730282697173,
+        "p_holm": 1.0
+      },
+      "Haiku: neutral rewrites over same-image vote": {
+        "difference": -0.010195035460992909,
+        "ci95": [
+          -0.02925531914893617,
+          0.008421985815602837
+        ],
+        "p": 0.3041669583304167,
+        "p_holm": 1.0
+      },
+      "Haiku: style variants over neutral rewrites": {
+        "difference": 0.009363918439716313,
+        "ci95": [
+          -0.004165050605791963,
+          0.023502373300827422
+        ],
+        "p": 0.18443815561844382,
+        "p_holm": 1.0
+      },
+      "Qwen: four text variants over same-image vote": {
+        "difference": -0.0001569887706855792,
+        "ci95": [
+          -0.0055130762411347515,
+          0.004977467494089834
+        ],
+        "p": 0.958660413395866,
+        "p_holm": 1.0
+      },
+      "Qwen: disagreement-triggered text variants over same-image stopping": {
+        "difference": -0.0017084072104018913,
+        "ci95": [
+          -0.008274231678486997,
+          0.004284869976359338
+        ],
+        "p": 0.6185638143618564,
+        "p_holm": 1.0
+      },
+      "Qwen: neutral rewrites over same-image vote": {
+        "difference": 0.009160756501182032,
+        "ci95": [
+          -0.0017730496453900709,
+          0.02127659574468085
+        ],
+        "p": 0.13754862451375485,
+        "p_holm": 1.0
+      },
+      "Qwen: style variants over neutral rewrites": {
+        "difference": -0.009317745271867612,
+        "ci95": [
+          -0.019993212544326244,
+          0.000591016548463357
+        ],
+        "p": 0.07532924670753292,
+        "p_holm": 0.903950960490395
+      }
+    }
+  }
+}

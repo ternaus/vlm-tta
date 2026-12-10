@@ -117,6 +117,39 @@ The original questions average 211 characters. Reading the flagged list shows th
 some flags are only a changed number format, such as `$5000` written `5,000`. The
 flagged rewrites stay in the table.
 
+## Results
+
+No rewrite policy beat same-image repetition after the Holm adjustment: all 12 adjusted p-values are 0.9
+or higher, and every 95% interval includes zero. Source revision `b93a161`; scored on 2026-12-10 on all
+423 questions with no unanswered call.
+
+| Policy | Gemini | Haiku | Qwen |
+| --- | --- | --- | --- |
+| `single` | 86.05 | 69.68 | 87.83 |
+| `repeat` | 86.94 | 70.69 | 87.94 |
+| `text4` | 86.42 | 70.60 | 87.93 |
+| `neutral4` | 86.75 | 69.67 | 88.86 |
+| `repeat_until` | 86.94 | 70.69 | 87.94 |
+| `text4_until` | 86.66 | 70.33 | 87.77 |
+| `child` | 84.81 | 67.08 | 86.88 |
+| `expert` | 85.40 | 67.97 | 85.87 |
+| `neutral` | 85.76 | 66.49 | 88.24 |
+| `restated` | 84.87 | 67.67 | 87.65 |
+
+Accuracy in percent. The largest gain over `repeat` is Qwen `neutral4`, +0.92 points (95% interval −0.18 to
++2.13, adjusted p = 1.0). A single rewrite scored below the original wording in 11 of 12 model-style cells;
+Qwen `neutral` is the exception. These single-style rows are descriptive, and their samples were drawn on a
+different day from the originals. No rewrite policy is a candidate for the held-out protocol on this evidence.
+
+| Bank | Answered | Failed attempts | Reported cost | Median / p95 latency, s |
+| --- | --- | --- | --- | --- |
+| Gemini | 6,768 | 1,786 (1,719 `overloaded`) | $10.21 | 10.6 / 27.1 |
+| Haiku | 6,768 | 1,840 (1,823 `overloaded`) | $15.12 | 10.8 / 27.4 |
+| Qwen | 6,768 | 950 (721 `overloaded`, 143 `internal_error`) | $19.06 | 8.4 / 37.9 |
+
+Response caching was off. Failed attempts reported no usage and may have been charged. Five Haiku answers
+have no extractable letter. The VM ran for about 5.5 hours.
+
 ## Risks
 
 - **A rewrite changes the question.** The checks catch lost numbers and image
@@ -150,3 +183,11 @@ uv run --locked python -m scripts.analyze_held_out experiments/mmmu-dev-rewrite-
   All four instructions now require the same ask in the same form and no formatting symbols.
   A second test showed that a ban on markdown made the model drop the angle brackets of `<image 1>`
   (12 of 16 flagged), so the instructions now say to keep them.
+- **The answer banks moved to a GCP VM.** From a laptop, 96 of 103 attempts failed with `WriteTimeout`
+  after about 30 seconds. SDK 0.1.19 caps the request write at 30 seconds, whatever `timeout_s` says. A slow
+  uplink is the likely cause and was not isolated; the lost attempts may have been charged. The banks run on
+  `vlm-tta-mmmu-val-20261114` (`albumentations` project, `us-central1-a`, resized to `e2-standard-2`,
+  12-hour run limit) as the systemd unit `vlm-tta-rewrites`, in `~/vlm-tta-rewrites`. A pilot of
+  `dev_Art_2` answered every call first. The three banks run side by side. A bank is passed again until all
+  6,768 calls are answered, at most 12 times, because the engine rejects some calls as `overloaded`. The VM
+  shuts itself down when all three banks end.
