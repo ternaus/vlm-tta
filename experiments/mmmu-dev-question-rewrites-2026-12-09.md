@@ -150,6 +150,15 @@ different day from the originals. No rewrite policy is a candidate for the held-
 Response caching was off. Failed attempts reported no usage and may have been charged. Five Haiku answers
 have no extractable letter. The VM ran for about 5.5 hours.
 
+Raw calls, as release assets:
+
+- [Gemini](https://github.com/ternaus/vlm-tta/releases/download/experiment-artifacts/mmmu-dev-gemini-flash-rewrite-bank-2026-12-09-calls.jsonl),
+  SHA-256 `821d86e9e7c437f5efbcb7ab7c8b2c82f5a4f2e929bcde7990b0444f09e824cb`
+- [Haiku](https://github.com/ternaus/vlm-tta/releases/download/experiment-artifacts/mmmu-dev-claude-haiku-rewrite-bank-2026-12-09-calls.jsonl),
+  SHA-256 `d354034777bd9fdff9633d442fed77814f3b6d1581189572480c86892d039ea3`
+- [Qwen](https://github.com/ternaus/vlm-tta/releases/download/experiment-artifacts/mmmu-dev-qwen4-max-rewrite-bank-2026-12-09-calls.jsonl),
+  SHA-256 `914d1458614a21867143f4804ea3b6807e95d02518ea1bbca4cec88bc5c351dc`
+
 ## Risks
 
 - **A rewrite changes the question.** The checks catch lost numbers and image
