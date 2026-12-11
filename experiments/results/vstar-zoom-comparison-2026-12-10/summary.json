@@ -1,0 +1,89 @@
+{
+  "questions": 191,
+  "unanswered_calls": {},
+  "policies": {
+    "G_original": {
+      "accuracy": 0.8638743455497382,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.000692761780104712
+    },
+    "G_original4": {
+      "accuracy": 0.8638743455497382,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.002771047120418848
+    },
+    "G_oracle": {
+      "accuracy": 0.9856020942408377,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.001208502617801047
+    },
+    "G_oracle4": {
+      "accuracy": 0.9895287958115183,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.004834010471204188
+    },
+    "H_original": {
+      "accuracy": 0.5170157068062827,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.0020736034031413613
+    },
+    "H_original4": {
+      "accuracy": 0.5549738219895288,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.008294413612565445
+    },
+    "H_oracle": {
+      "accuracy": 0.7329842931937173,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.0020909214659685866
+    },
+    "H_oracle4": {
+      "accuracy": 0.7408376963350786,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.008363685863874346
+    }
+  },
+  "primary": {
+    "Gemini: oracle crop over original, one call": {
+      "difference": 0.12172774869109948,
+      "ci95": [
+        0.08115183246073299,
+        0.1649214659685864
+      ],
+      "p": 9.99990000099999e-06,
+      "p_holm": 1.999980000199998e-05
+    },
+    "Haiku: oracle crop over original, one call": {
+      "difference": 0.21596858638743455,
+      "ci95": [
+        0.1544502617801047,
+        0.2774869109947644
+      ],
+      "p": 9.99990000099999e-06,
+      "p_holm": 1.999980000199998e-05
+    }
+  },
+  "complete_cases": {
+    "questions": 191,
+    "primary": {
+      "Gemini: oracle crop over original, one call": {
+        "difference": 0.12172774869109948,
+        "ci95": [
+          0.08115183246073299,
+          0.1649214659685864
+        ],
+        "p": 9.99990000099999e-06,
+        "p_holm": 1.999980000199998e-05
+      },
+      "Haiku: oracle crop over original, one call": {
+        "difference": 0.21596858638743455,
+        "ci95": [
+          0.1544502617801047,
+          0.2774869109947644
+        ],
+        "p": 9.99990000099999e-06,
+        "p_holm": 1.999980000199998e-05
+      }
+    }
+  }
+}

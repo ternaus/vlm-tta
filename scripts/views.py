@@ -1,9 +1,11 @@
-"""Image views of an MMMU question for the answer bank.
+"""Image views of a benchmark question for the answer bank.
 
 Every view but `blind`, which sends no image, keeps the question's images in order. A detail view adds
 crops after the images, each preceded by a text label that names its source image. Views built from the benchmark images
 (`original`, `reduced`, `center`, `tiles`) can only reuse pixels the benchmark kept; `source_*`,
-`trimmed` and `localized` cut from the full-resolution source images.
+`trimmed`, `localized`, `grid` and `oracle` cut from the full-resolution source images. `oracle` crops
+the annotated target objects, so it bounds what zooming can add and is no usable policy. The view
+setting `format = "JPEG"` sends the PNG images a view builds as JPEG, for photographs.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ GRID = 1000
 BOX_VALUES = 4
 LOCALIZED = "localized"
 EDGE_KEYS = ("source_max_edge", "tile_max_edge")
+JPEG_QUALITY = 95
 
 
 @dataclass(frozen=True)
@@ -36,6 +39,7 @@ class Question:
     images: tuple[bytes, ...]
     sources: tuple[bytes, ...]
     stem: str
+    targets: tuple[Box, ...] = ()
 
 
 def encode_png(image: Image.Image) -> bytes:
@@ -51,6 +55,16 @@ def fitted(raw: bytes, max_edge: int) -> bytes:
         return raw
     image.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
     return encode_png(image)
+
+
+def as_jpeg(raw: bytes) -> bytes:
+    """A PNG image re-encoded as JPEG; other formats pass unchanged."""
+    image = Image.open(io.BytesIO(raw))
+    if image.format != "PNG":
+        return raw
+    buffer = io.BytesIO()
+    flatten(image).save(buffer, format="JPEG", quality=JPEG_QUALITY)
+    return buffer.getvalue()
 
 
 def center_crop(raw: bytes, fraction: float) -> bytes:
@@ -130,6 +144,8 @@ def entry_box(entry: object, count: int) -> tuple[int, list[float]] | None:
     if not isinstance(entry, dict):
         return None
     number, box = entry.get("image"), entry.get("box_2d")
+    if count == 1 and number == 0:
+        number = 1  # Gemini sometimes counts a lone image from zero.
     if not (isinstance(number, int) and 1 <= number <= count and isinstance(box, list) and len(box) == BOX_VALUES):
         return None
     if not all(isinstance(value, int | float) for value in box) or box[0] >= box[2] or box[1] >= box[3]:
@@ -196,6 +212,31 @@ def localized_parts(question: Question, boxes: dict[int, list[float]], cfg: dict
     return labelled(question, "the region that matters for the question", crops)
 
 
+def grid_parts(question: Question, fraction: float, max_edge: int) -> list[Part]:
+    """Four overlapping source tiles per image, each spanning `fraction` of its width and height."""
+    parts: list[Part] = list(question.images)
+    for number, source in enumerate(question.sources, start=1):
+        image = Image.open(io.BytesIO(source))
+        width, height = image.size
+        tile_width, tile_height = round(width * fraction), round(height * fraction)
+        for row, top in (("top", 0), ("bottom", height - tile_height)):
+            for column, left in (("left", 0), ("right", width - tile_width)):
+                crop = image.crop((left, top, left + tile_width, top + tile_height))
+                label = f"the {row} {column}, {fraction:.0%} of its width and height"
+                parts += [f"Detail of <image {number}>: {label}.", fitted(encode_png(crop), max_edge)]
+    return parts
+
+
+def oracle_parts(question: Question, cfg: dict[str, Any]) -> list[Part]:
+    """One crop around all annotated targets of a one-image question, keeping their relative position."""
+    if not question.targets:
+        msg = f"{question.mmmu_id} has no annotated target"
+        raise ValueError(msg)
+    lefts, tops, rights, bottoms = zip(*question.targets, strict=True)
+    box = min(lefts), min(tops), max(rights), max(bottoms)
+    return labelled(question, "the region that matters for the question", {1: detail(question.sources[0], box, cfg)})
+
+
 def view_parts(
     question: Question, view: str, cfg: dict[str, Any], boxes: dict[int, list[float]] | None = None
 ) -> list[Part]:
@@ -214,11 +255,16 @@ def view_parts(
             {n: trimmed_detail(source, cfg) for n, source in enumerate(question.sources, start=1)},
         ),
         LOCALIZED: lambda: localized_parts(question, boxes or {}, cfg),
+        "grid": lambda: grid_parts(question, cfg["crop_fraction"], cfg["tile_max_edge"]),
+        "oracle": lambda: oracle_parts(question, cfg),
     }
     if view not in builders:
         msg = f"Unknown view {view!r}"
         raise ValueError(msg)
-    return builders[view]()
+    parts = builders[view]()
+    if cfg.get("format") != "JPEG":
+        return parts
+    return [part if isinstance(part, str) else as_jpeg(part) for part in parts]
 
 
 def scaled_edges(cfg: dict[str, Any], scale: float) -> dict[str, Any]:

@@ -1,7 +1,7 @@
-"""Record independent answers to every view of every development question.
+"""Record independent answers to every view of every configured question.
 
-Each call sends one view of one MMMU question through the ScreamingFace chat route, with the
-hosted benchmark's prompt and images, web search off, response caching off and no SDK retries.
+Each call sends one view of one MMMU or V* Bench question through the ScreamingFace chat route, with the
+benchmark's prompt and images, web search off, response caching off and no SDK retries.
 A question gets `samples` calls per view, each with its own seed. The `localized` view first asks
 the model where the answer lies, in a call of its own, and crops there. Every attempt is appended to
 `<output>/calls.jsonl`; a rerun skips the calls that already have an answer. Failed calls are
@@ -37,7 +37,9 @@ import screamingface as sf
 from PIL import Image
 
 from scripts.mmmu_source import BENCHMARK_EDGE, Source, benchmark_images, prompt, source_images, stem
-from scripts.views import LOCALIZED, Part, Question, parse_boxes, scaled_edges, view_parts
+from scripts.views import LOCALIZED, Part, Question, as_jpeg, fitted, parse_boxes, scaled_edges, view_parts
+from scripts.vstar_source import DATASET as VSTAR
+from scripts.vstar_source import vstar_rows
 
 LOGGER = logging.getLogger(__name__)
 SUBJECTS = [
@@ -171,6 +173,9 @@ def is_question(row: dict[str, Any]) -> bool:
 def read_rows(cfg: dict[str, Any]) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for part in cfg["questions"]:
+        if part["dataset"] == VSTAR:
+            rows += vstar_rows(part["revision"])
+            continue
         source = Source(part["dataset"], part["revision"])
         if "split_cases" in part:
             ids = split_ids(Path(part["split_cases"]), part.get("cases", "development"))
@@ -207,13 +212,19 @@ def with_candidate(cfg: dict[str, Any], name: str) -> dict[str, Any]:
     return cfg | cfg["candidates"][name]
 
 
+def build_question(row: dict[str, Any], views: dict[str, Any]) -> Question:
+    """A row of either benchmark; V* Bench originals are capped at `original_max_edge` and sent as JPEG."""
+    if "targets" in row:
+        original = as_jpeg(fitted(row["image"], views["original_max_edge"]))
+        stem_text = row["text"].split("\nAnswer with", 1)[0]
+        return Question(row["id"], row["answer"], row["text"], (original,), (row["image"],), stem_text, row["targets"])
+    return Question(
+        row["id"], row["answer"], prompt(row), tuple(benchmark_images(row)), tuple(source_images(row)), stem(row)
+    )
+
+
 def load_questions(cfg: dict[str, Any]) -> list[Question]:
-    questions = [
-        Question(
-            row["id"], row["answer"], prompt(row), tuple(benchmark_images(row)), tuple(source_images(row)), stem(row)
-        )
-        for row in read_rows(cfg)
-    ]
+    questions = [build_question(row, cfg["views"]) for row in read_rows(cfg)]
     questions = select(questions, cfg.get("question_filter", "all"))
     if "sample_size" in cfg:
         questions = sample(questions, cfg["sample_size"], cfg["sample_seed"])
@@ -361,7 +372,10 @@ async def call(client: sf.AsyncClient, task: Task, cfg: dict[str, Any], attempt:
         if task.view == LOCALIZED:
             record["localization"] = await localize(client, task, cfg)
             boxes = record["localization"]["boxes"]
-        parts, record["edge_scale"] = fit_request(task.question, image_view(cfg, task.view), cfg, boxes)
+        # Cropping and encoding take seconds; on the event loop they time out other calls' connections.
+        parts, record["edge_scale"] = await asyncio.to_thread(
+            fit_request, task.question, image_view(cfg, task.view), cfg, boxes
+        )
         messages = chat_messages(parts, task.question.text)
         images = [part for part in parts if isinstance(part, bytes)]
         record["crops"] = max(len(images) - len(task.question.images), 0)

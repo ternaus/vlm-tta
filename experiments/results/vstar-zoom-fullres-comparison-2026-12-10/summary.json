@@ -1,0 +1,161 @@
+{
+  "questions": 191,
+  "unanswered_calls": {},
+  "policies": {
+    "G_original4": {
+      "accuracy": 0.8638743455497382,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.002771047120418848
+    },
+    "G_full4": {
+      "accuracy": 0.8717277486910995,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.0027695392670157065
+    },
+    "G_grid4": {
+      "accuracy": 0.9345549738219895,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.009517735602094242
+    },
+    "G_localized4": {
+      "accuracy": 0.9450261780104712,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.007788287958115183
+    },
+    "H_original4": {
+      "accuracy": 0.5549738219895288,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.008294413612565445
+    },
+    "H_full4": {
+      "accuracy": 0.5418848167539267,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.008249942408376964
+    },
+    "H_grid4": {
+      "accuracy": 0.6413612565445026,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.03232802094240838
+    },
+    "H_localized4": {
+      "accuracy": 0.5698080279232112,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.018658403141361257
+    }
+  },
+  "primary": {
+    "Gemini: full-resolution vote over capped vote": {
+      "difference": 0.007853403141361256,
+      "ci95": [
+        -0.02356020942408377,
+        0.03926701570680628
+      ],
+      "p": 0.7379526204737953,
+      "p_holm": 1.0
+    },
+    "Gemini: grid vote over full-resolution vote": {
+      "difference": 0.06282722513089005,
+      "ci95": [
+        0.01832460732984293,
+        0.1099476439790576
+      ],
+      "p": 0.01044989550104499,
+      "p_holm": 0.04179958200417996
+    },
+    "Gemini: localized vote over full-resolution vote": {
+      "difference": 0.07329842931937172,
+      "ci95": [
+        0.031413612565445025,
+        0.11780104712041885
+      ],
+      "p": 0.0012699873001269988,
+      "p_holm": 0.007619923800761992
+    },
+    "Haiku: full-resolution vote over capped vote": {
+      "difference": -0.013089005235602094,
+      "ci95": [
+        -0.0549738219895288,
+        0.028795811518324606
+      ],
+      "p": 0.6191238087619124,
+      "p_holm": 1.0
+    },
+    "Haiku: grid vote over full-resolution vote": {
+      "difference": 0.09947643979057591,
+      "ci95": [
+        0.03664921465968586,
+        0.1649214659685864
+      ],
+      "p": 0.002899971000289997,
+      "p_holm": 0.014499855001449985
+    },
+    "Haiku: localized vote over full-resolution vote": {
+      "difference": 0.027923211169284465,
+      "ci95": [
+        -0.024432809773123912,
+        0.08027923211169284
+      ],
+      "p": 0.33127668723312764,
+      "p_holm": 0.9938300616993829
+    }
+  },
+  "complete_cases": {
+    "questions": 191,
+    "primary": {
+      "Gemini: full-resolution vote over capped vote": {
+        "difference": 0.007853403141361256,
+        "ci95": [
+          -0.02356020942408377,
+          0.03926701570680628
+        ],
+        "p": 0.7379526204737953,
+        "p_holm": 1.0
+      },
+      "Gemini: grid vote over full-resolution vote": {
+        "difference": 0.06282722513089005,
+        "ci95": [
+          0.01832460732984293,
+          0.1099476439790576
+        ],
+        "p": 0.01044989550104499,
+        "p_holm": 0.04179958200417996
+      },
+      "Gemini: localized vote over full-resolution vote": {
+        "difference": 0.07329842931937172,
+        "ci95": [
+          0.031413612565445025,
+          0.11780104712041885
+        ],
+        "p": 0.0012699873001269988,
+        "p_holm": 0.007619923800761992
+      },
+      "Haiku: full-resolution vote over capped vote": {
+        "difference": -0.013089005235602094,
+        "ci95": [
+          -0.0549738219895288,
+          0.028795811518324606
+        ],
+        "p": 0.6191238087619124,
+        "p_holm": 1.0
+      },
+      "Haiku: grid vote over full-resolution vote": {
+        "difference": 0.09947643979057591,
+        "ci95": [
+          0.03664921465968586,
+          0.1649214659685864
+        ],
+        "p": 0.002899971000289997,
+        "p_holm": 0.014499855001449985
+      },
+      "Haiku: localized vote over full-resolution vote": {
+        "difference": 0.027923211169284465,
+        "ci95": [
+          -0.024432809773123912,
+          0.08027923211169284
+        ],
+        "p": 0.33127668723312764,
+        "p_holm": 0.9938300616993829
+      }
+    }
+  }
+}

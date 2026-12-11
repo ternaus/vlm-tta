@@ -120,6 +120,12 @@ twelve calls. Crops change some answers, but no rule here picks the right one.
 These results are on development questions and select no policy for the
 held-out questions.
 
+## Known defect
+
+Found on 2026-12-10: 32 of the 1,692 `localized` calls had a box numbered as image 0, which the parser then
+rejected. A rejected box sends no crop, so those calls saw the original alone. This is at most 1.9% of the view's
+calls. The recorded results are unchanged; the parser now accepts image 0 when a question has one image.
+
 ## Reproduce
 
 ```bash

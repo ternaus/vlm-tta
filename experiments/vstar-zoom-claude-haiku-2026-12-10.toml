@@ -1,0 +1,43 @@
+name = "vstar-zoom-claude-haiku-2026-12-10"
+purpose = "step 1 of the V* Bench zoom probe: four answers to the original image and to the oracle crop"
+engine = "https://fusion.screamingface.ai"
+sdk_version = "0.1.19"
+model = "openrouter/anthropic/claude-haiku-4.5"
+instruction = "Answer the multiple-choice question using the image. End with ANSWER: X, where X is the letter of the correct option."
+# The letter may be parenthesized or bold, as in `ANSWER: (A)`, and Haiku sometimes writes `The answer is **(A) ...`.
+answer_pattern = '(?:\bANSWER:\s*\**\(?|\banswer is\s*\**\()([A-J])\b'
+# SHA-256 of the sorted question IDs, one per line with a final newline.
+sorted_ids_sha256 = "74eaed2567686a21cb1e294916277153e69c18cf3d525c560e30172f2427478e"
+
+[params]
+web_search = false
+temperature = 0.7
+max_tokens = 4096
+
+[[questions]]
+dataset = "craigwu/vstar_bench"
+revision = "d9ae62c903da0c98336e85c5ee89cd863b04b4da"
+
+[views]
+names = ["original", "oracle"]
+original_max_edge = 2048
+tile_max_edge = 1536
+# The oracle crop spans the targets plus this share of the source's long side on each side, and is
+# dropped when it keeps at least this share of the image.
+detail_padding = 0.05
+detail_max_area = 0.85
+format = "JPEG"
+max_request_bytes = 6000000
+
+[execution]
+samples = 4
+concurrency = 8
+timeout_s = 240
+attempts = 3
+retry_backoff_s = 20
+max_failures_in_row = 16
+use_cache = false
+# This model rejects the seed parameter with an internal error; samples differ by temperature alone.
+seeded = false
+budget_usd = 10
+order_seed = "vstar-zoom-claude-haiku-2026-12-10"

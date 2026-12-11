@@ -1,0 +1,33 @@
+name = "vstar-zoom-comparison-2026-12-10"
+purpose = "step 1 stop rule: the oracle crop against the original image on V* Bench"
+samples = 4
+max_missing_share = 0.01
+
+[models]
+G = "experiments/results/vstar-zoom-gemini-flash-2026-12-10/calls.csv"
+H = "experiments/results/vstar-zoom-claude-haiku-2026-12-10/calls.csv"
+
+[[questions]]
+dataset = "craigwu/vstar_bench"
+revision = "d9ae62c903da0c98336e85c5ee89cd863b04b4da"
+
+[policies]
+G_original = { calls = ["G:original"] }
+G_original4 = { calls = ["G:original", "G:original", "G:original", "G:original"] }
+G_oracle = { calls = ["G:oracle"] }
+G_oracle4 = { calls = ["G:oracle", "G:oracle", "G:oracle", "G:oracle"] }
+H_original = { calls = ["H:original"] }
+H_original4 = { calls = ["H:original", "H:original", "H:original", "H:original"] }
+H_oracle = { calls = ["H:oracle"] }
+H_oracle4 = { calls = ["H:oracle", "H:oracle", "H:oracle", "H:oracle"] }
+
+# The stop rule reads the difference of single calls: below 5 points, a model stops after step 1.
+[primary]
+"Gemini: oracle crop over original, one call" = ["G_oracle", "G_original"]
+"Haiku: oracle crop over original, one call" = ["H_oracle", "H_original"]
+
+[analysis]
+bootstrap_samples = 10000
+bootstrap_seed = 20261205
+permutation_samples = 100000
+permutation_seed = 20261205

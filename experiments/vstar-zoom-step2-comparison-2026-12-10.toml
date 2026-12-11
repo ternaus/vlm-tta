@@ -1,0 +1,52 @@
+name = "vstar-zoom-step2-comparison-2026-12-10"
+purpose = "views without annotation against repeated answers on the original V* Bench image"
+samples = 4
+max_missing_share = 0.01
+
+[models]
+G = ["experiments/results/vstar-zoom-gemini-flash-2026-12-10/calls.csv", "experiments/results/vstar-zoom-step2-gemini-flash-2026-12-10/calls.csv"]
+H = ["experiments/results/vstar-zoom-claude-haiku-2026-12-10/calls.csv", "experiments/results/vstar-zoom-step2-claude-haiku-2026-12-10/calls.csv"]
+
+[[questions]]
+dataset = "craigwu/vstar_bench"
+revision = "d9ae62c903da0c98336e85c5ee89cd863b04b4da"
+
+# A vote tie goes to the earliest call; a policy marked stop ends once one letter has two votes.
+[policies]
+G_original = { calls = ["G:original"] }
+G_oracle = { calls = ["G:oracle"] }
+G_original4 = { calls = ["G:original", "G:original", "G:original", "G:original"] }
+G_original_until = { calls = ["G:original", "G:original", "G:original", "G:original"], stop = true }
+G_grid = { calls = ["G:grid"] }
+G_grid4 = { calls = ["G:grid", "G:grid", "G:grid", "G:grid"] }
+G_grid_until = { calls = ["G:original", "G:grid", "G:grid", "G:grid"], stop = true }
+G_localized = { calls = ["G:localized"] }
+G_localized4 = { calls = ["G:localized", "G:localized", "G:localized", "G:localized"] }
+G_localized_until = { calls = ["G:original", "G:localized", "G:localized", "G:localized"], stop = true }
+H_original = { calls = ["H:original"] }
+H_oracle = { calls = ["H:oracle"] }
+H_original4 = { calls = ["H:original", "H:original", "H:original", "H:original"] }
+H_original_until = { calls = ["H:original", "H:original", "H:original", "H:original"], stop = true }
+H_grid = { calls = ["H:grid"] }
+H_grid4 = { calls = ["H:grid", "H:grid", "H:grid", "H:grid"] }
+H_grid_until = { calls = ["H:original", "H:grid", "H:grid", "H:grid"], stop = true }
+H_localized = { calls = ["H:localized"] }
+H_localized4 = { calls = ["H:localized", "H:localized", "H:localized", "H:localized"] }
+H_localized_until = { calls = ["H:original", "H:localized", "H:localized", "H:localized"], stop = true }
+
+# The confirmatory family; Holm's rule adjusts over all of them.
+[primary]
+"Gemini: grid vote over original vote" = ["G_grid4", "G_original4"]
+"Gemini: original then grid with stopping over original with stopping" = ["G_grid_until", "G_original_until"]
+"Gemini: localized vote over original vote" = ["G_localized4", "G_original4"]
+"Gemini: original then localized with stopping over original with stopping" = ["G_localized_until", "G_original_until"]
+"Haiku: grid vote over original vote" = ["H_grid4", "H_original4"]
+"Haiku: original then grid with stopping over original with stopping" = ["H_grid_until", "H_original_until"]
+"Haiku: localized vote over original vote" = ["H_localized4", "H_original4"]
+"Haiku: original then localized with stopping over original with stopping" = ["H_localized_until", "H_original_until"]
+
+[analysis]
+bootstrap_samples = 10000
+bootstrap_seed = 20261205
+permutation_samples = 100000
+permutation_seed = 20261205

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -177,3 +178,37 @@ def test_parse_boxes_merges_the_boxes_of_one_image_into_their_union() -> None:
 
 def test_blind_view_sends_no_image() -> None:
     assert view_parts(question((png((10, 10)),)), "blind", CFG) == []
+
+
+def test_grid_view_adds_four_source_tiles_after_the_original() -> None:
+    parts = view_parts(question((png((100, 50)),), (png((1000, 500)),)), "grid", CFG)
+
+    assert [size(part) for part in parts if isinstance(part, bytes)] == [(100, 50)] + [(600, 300)] * 4
+    assert parts[1] == "Detail of <image 1>: the top left, 60% of its width and height."
+
+
+def test_oracle_view_crops_one_box_around_all_targets() -> None:
+    marked = replace(question((png((1000, 500)),)), targets=((100, 100, 150, 150), (300, 200, 400, 260)))
+
+    parts = view_parts(marked, "oracle", CFG)
+
+    assert size(parts[-1]) == (300, 160)
+
+
+def test_oracle_view_requires_an_annotated_target() -> None:
+    with pytest.raises(ValueError, match="no annotated target"):
+        view_parts(question((png((100, 100)),)), "oracle", CFG)
+
+
+def test_jpeg_format_re_encodes_every_png_image_and_keeps_labels() -> None:
+    parts = view_parts(question((png((1000, 500)),)), "grid", CFG | {"format": "JPEG"})
+
+    assert {Image.open(io.BytesIO(part)).format for part in parts if isinstance(part, bytes)} == {"JPEG"}
+    assert len([part for part in parts if isinstance(part, str)]) == 4
+
+
+def test_parse_boxes_reads_a_lone_image_numbered_from_zero() -> None:
+    text = '[{"image": 0, "box_2d": [1, 2, 3, 4]}]'
+
+    assert parse_boxes(text, 1) == {1: [1, 2, 3, 4]}
+    assert parse_boxes(text, 2) == {}

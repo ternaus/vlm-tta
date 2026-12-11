@@ -1,0 +1,40 @@
+name = "vstar-zoom-fullres-comparison-2026-12-10"
+purpose = "does the 2,048 px cap on the original image explain the gain of the V* Bench views"
+samples = 4
+max_missing_share = 0.01
+
+[models]
+G = ["experiments/results/vstar-zoom-gemini-flash-2026-12-10/calls.csv", "experiments/results/vstar-zoom-step2-gemini-flash-2026-12-10/calls.csv"]
+GF = ["experiments/results/vstar-zoom-fullres-gemini-flash-2026-12-10/calls.csv"]
+H = ["experiments/results/vstar-zoom-claude-haiku-2026-12-10/calls.csv", "experiments/results/vstar-zoom-step2-claude-haiku-2026-12-10/calls.csv"]
+HF = ["experiments/results/vstar-zoom-fullres-claude-haiku-2026-12-10/calls.csv"]
+
+[[questions]]
+dataset = "craigwu/vstar_bench"
+revision = "d9ae62c903da0c98336e85c5ee89cd863b04b4da"
+
+# A vote tie goes to the earliest call; a policy marked stop ends once one letter has two votes.
+[policies]
+G_original4 = { calls = ["G:original", "G:original", "G:original", "G:original"] }
+G_full4 = { calls = ["GF:original", "GF:original", "GF:original", "GF:original"] }
+G_grid4 = { calls = ["G:grid", "G:grid", "G:grid", "G:grid"] }
+G_localized4 = { calls = ["G:localized", "G:localized", "G:localized", "G:localized"] }
+H_original4 = { calls = ["H:original", "H:original", "H:original", "H:original"] }
+H_full4 = { calls = ["HF:original", "HF:original", "HF:original", "HF:original"] }
+H_grid4 = { calls = ["H:grid", "H:grid", "H:grid", "H:grid"] }
+H_localized4 = { calls = ["H:localized", "H:localized", "H:localized", "H:localized"] }
+
+# The confirmatory family; Holm's rule adjusts over all of them.
+[primary]
+"Gemini: full-resolution vote over capped vote" = ["G_full4", "G_original4"]
+"Gemini: grid vote over full-resolution vote" = ["G_grid4", "G_full4"]
+"Gemini: localized vote over full-resolution vote" = ["G_localized4", "G_full4"]
+"Haiku: full-resolution vote over capped vote" = ["H_full4", "H_original4"]
+"Haiku: grid vote over full-resolution vote" = ["H_grid4", "H_full4"]
+"Haiku: localized vote over full-resolution vote" = ["H_localized4", "H_full4"]
+
+[analysis]
+bootstrap_samples = 10000
+bootstrap_seed = 20261205
+permutation_samples = 100000
+permutation_seed = 20261205
