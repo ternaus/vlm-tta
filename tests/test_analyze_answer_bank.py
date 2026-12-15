@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 from typing import TYPE_CHECKING
 
 import pytest
@@ -139,3 +140,12 @@ def test_a_bank_of_one_view_has_no_view_vote_or_view_escalation() -> None:
     assert list(policies(("original",), 2)) == ["original x1", "original x2", "original until agreement"]
     assert comparisons(("original",), 2) == [("original until agreement", "original x1")]
     assert focus(("original",), 2) == ["original x1", "original until agreement"]
+
+
+def test_read_calls_reads_the_compressed_copy_of_a_table(tmp_path: Path) -> None:
+    with gzip.open(tmp_path / "calls.csv.gz", "wt", newline="") as stream:
+        stream.write("mmmu_id,view,answer,cost_usd\nq1,original,A,0.5\n")
+
+    calls, _ = read_calls([tmp_path / "calls.csv"])
+
+    assert calls["q1"]["original"] == [Call("A", 0.5)]

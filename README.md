@@ -25,11 +25,20 @@ The four-call run uses temperature 0.7 and a 4096-token output limit. The
 single-pass run uses temperature 0 and a 1024-token limit. Image bytes also
 differed between runs on two questions, which both methods answered correctly.
 
-The next comparison pairs four calls on the same image with four calls on
-different views of that image on 141 MMMU `dev` questions. ScreamingFace's
-[attachment support](https://github.com/ScreamingFace/screamingface/pull/1588)
-has merged. The pilot still needs to verify that attachments reach the model on
-the grant engine.
+## Image views
+
+Views of the source image beat repeating the same image when a small detail decides the answer. Accuracy of a vote of
+four on [ZoomBench](experiments/zoombench-views-confirmation-2026-12-10.md), 621 questions that played no part in
+choosing the views:
+
+| Input | Gemini 3 Flash | Claude Haiku 4.5 |
+| --- | ---: | ---: |
+| Same image | 63.65% | 43.48% |
+| Original plus four tiles | 70.33% | 46.74% |
+| Original plus a crop the model picked | 76.69% | 45.41% |
+
+The Gemini gains pass the Holm adjustment; the Haiku ones do not. On MMMU, views do not help. The
+[week 6 findings](docs/findings-week6-2026-12-15.md) give the full picture and its limits.
 
 ## Research documents
 

@@ -27,9 +27,11 @@ import re
 import time
 import tomllib
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from decimal import Decimal
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -37,9 +39,11 @@ import screamingface as sf
 from PIL import Image
 
 from scripts.mmmu_source import BENCHMARK_EDGE, Source, benchmark_images, prompt, source_images, stem
-from scripts.views import LOCALIZED, Part, Question, as_jpeg, fitted, parse_boxes, scaled_edges, view_parts
+from scripts.views import LOCALIZED, Part, Question, jpeg_within, parse_boxes, scaled_edges, view_parts
 from scripts.vstar_source import DATASET as VSTAR
 from scripts.vstar_source import vstar_rows
+from scripts.zoombench_source import DATASET as ZOOMBENCH
+from scripts.zoombench_source import zoombench_rows
 
 LOGGER = logging.getLogger(__name__)
 SUBJECTS = [
@@ -93,6 +97,7 @@ TABLE_FIELDS = [
     "edge_scale",
     "localization_cost_usd",
 ]
+ANNOTATED_BENCHMARKS = {VSTAR: vstar_rows, ZOOMBENCH: zoombench_rows}
 
 
 @dataclass(frozen=True)
@@ -173,8 +178,8 @@ def is_question(row: dict[str, Any]) -> bool:
 def read_rows(cfg: dict[str, Any]) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for part in cfg["questions"]:
-        if part["dataset"] == VSTAR:
-            rows += vstar_rows(part["revision"])
+        if loader := ANNOTATED_BENCHMARKS.get(part["dataset"]):
+            rows += loader(part["revision"])
             continue
         source = Source(part["dataset"], part["revision"])
         if "split_cases" in part:
@@ -213,9 +218,9 @@ def with_candidate(cfg: dict[str, Any], name: str) -> dict[str, Any]:
 
 
 def build_question(row: dict[str, Any], views: dict[str, Any]) -> Question:
-    """A row of either benchmark; V* Bench originals are capped at `original_max_edge` and sent as JPEG."""
+    """A row of any benchmark; originals of the annotated ones are capped at `original_max_edge` and sent as JPEG."""
     if "targets" in row:
-        original = as_jpeg(fitted(row["image"], views["original_max_edge"]))
+        original = jpeg_within(row["image"], views["original_max_edge"])
         stem_text = row["text"].split("\nAnswer with", 1)[0]
         return Question(row["id"], row["answer"], row["text"], (original,), (row["image"],), stem_text, row["targets"])
     return Question(
@@ -224,7 +229,9 @@ def build_question(row: dict[str, Any], views: dict[str, Any]) -> Question:
 
 
 def load_questions(cfg: dict[str, Any]) -> list[Question]:
-    questions = [build_question(row, cfg["views"]) for row in read_rows(cfg)]
+    # Pillow releases the GIL, and one core takes a quarter of an hour on gigabytes of sources.
+    with ThreadPoolExecutor() as pool:
+        questions = list(pool.map(partial(build_question, views=cfg["views"]), read_rows(cfg)))
     questions = select(questions, cfg.get("question_filter", "all"))
     if "sample_size" in cfg:
         questions = sample(questions, cfg["sample_size"], cfg["sample_seed"])

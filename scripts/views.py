@@ -57,11 +57,22 @@ def fitted(raw: bytes, max_edge: int) -> bytes:
     return encode_png(image)
 
 
+def jpeg_within(raw: bytes, max_edge: int) -> bytes:
+    """`as_jpeg(fitted(raw, max_edge))` without writing the resized image as PNG in between."""
+    image = Image.open(io.BytesIO(raw))
+    if max(image.size) <= max_edge:
+        return as_jpeg(raw)
+    image.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
+    return encode_jpeg(image)
+
+
 def as_jpeg(raw: bytes) -> bytes:
     """A PNG image re-encoded as JPEG; other formats pass unchanged."""
     image = Image.open(io.BytesIO(raw))
-    if image.format != "PNG":
-        return raw
+    return encode_jpeg(image) if image.format == "PNG" else raw
+
+
+def encode_jpeg(image: Image.Image) -> bytes:
     buffer = io.BytesIO()
     flatten(image).save(buffer, format="JPEG", quality=JPEG_QUALITY)
     return buffer.getvalue()

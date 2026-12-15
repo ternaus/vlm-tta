@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import io
 import json
 import logging
@@ -20,7 +21,7 @@ from functools import partial
 from itertools import combinations, permutations, product
 from pathlib import Path
 from statistics import fmean
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TextIO
 
 from PIL import Image
 
@@ -130,12 +131,19 @@ def ceilings(questions: list[Question]) -> dict[str, float]:
     return result
 
 
+def open_table(table: Path) -> TextIO:
+    """The table, or its committed `.gz` copy when it is too large to commit as is."""
+    if table.exists():
+        return table.open(newline="")
+    return gzip.open(table.with_name(f"{table.name}.gz"), "rt", newline="")
+
+
 def read_calls(tables: Sequence[Path]) -> tuple[dict[str, dict[str, list[Call]]], set[tuple[str, str]]]:
     """Every call by question and view, and the (question, view) pairs whose views added crops."""
     calls: dict[str, dict[str, list[Call]]] = defaultdict(lambda: defaultdict(list))
     cropped: set[tuple[str, str]] = set()
     for table in tables:
-        with table.open(newline="") as stream:
+        with open_table(table) as stream:
             for row in csv.DictReader(stream):
                 calls[row["mmmu_id"]][row["view"]].append(Call(row["answer"], float(Decimal(row["cost_usd"] or 0))))
                 if int(row.get("crops") or 0) > 0:

@@ -8,8 +8,11 @@ import pytest
 from PIL import Image
 from scripts.views import (
     Question,
+    as_jpeg,
     box_from_grid,
     content_box,
+    fitted,
+    jpeg_within,
     parse_boxes,
     view_parts,
 )
@@ -212,3 +215,14 @@ def test_parse_boxes_reads_a_lone_image_numbered_from_zero() -> None:
 
     assert parse_boxes(text, 1) == {1: [1, 2, 3, 4]}
     assert parse_boxes(text, 2) == {}
+
+
+@pytest.mark.parametrize(
+    ("size", "source_format"), [((300, 200), "PNG"), ((300, 200), "JPEG"), ((80, 60), "PNG"), ((80, 60), "JPEG")]
+)
+def test_jpeg_within_matches_the_two_step_conversion(size: tuple[int, int], source_format: str) -> None:
+    buffer = io.BytesIO()
+    Image.effect_noise(size, 60).convert("RGB").save(buffer, format=source_format)
+    raw = buffer.getvalue()
+
+    assert jpeg_within(raw, 100) == as_jpeg(fitted(raw, 100))
