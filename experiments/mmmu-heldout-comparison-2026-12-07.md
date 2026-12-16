@@ -9,9 +9,8 @@ Banks: [Gemini](mmmu-heldout-gemini-flash-answer-bank-2026-12-07.toml),
 [Development findings](../docs/findings-development-2026-12-06.md)
 
 **Status.** Written on 2026-12-07, before any held-out call of these policies.
-The protocol is frozen by the commit that adds this file. The run waits for the
-OpenMined research lead to agree to the split, which moved a third of MMMU
-validation into development.
+The protocol is frozen by the commit that adds this file. OpenMined agreed the same day
+to the split, which moved a third of MMMU validation into development.
 
 **Question.** On questions that played no part in choosing the policies, does
 spending calls on image views beat spending them on repeated answers to the

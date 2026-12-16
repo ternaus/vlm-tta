@@ -57,5 +57,5 @@ agree matches the four-call vote at about half its cost.
   Gemini's in 74%.
 - These runs call the models through the ScreamingFace engine but are not leaderboard entries: hosted benchmarks have
   no per-case image views ([screamingface#2273](https://github.com/ScreamingFace/screamingface/issues/2273)).
-- The held-out MMMU comparison has not run; its split awaits agreement with OpenMined
+- The held-out MMMU comparison has not run yet; OpenMined agreed its split on 2026-12-07
   ([protocol](../experiments/mmmu-heldout-comparison-2026-12-07.md)).

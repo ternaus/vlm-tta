@@ -9,8 +9,7 @@ single-pass errors. That is too few to choose a view policy or audit error
 types. One third of the hosted validation benchmark therefore joins MMMU `dev`
 for policy development. The remaining 565 questions stay untouched until the
 policies are frozen and are the only cases used for the final method
-comparison. This protocol change still needs agreement from the OpenMined
-research lead.
+comparison. OpenMined agreed to this protocol change on 2026-12-07.
 
 No model calls were made. The split uses only published baseline outputs and
 public dataset metadata.

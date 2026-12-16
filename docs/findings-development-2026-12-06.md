@@ -121,8 +121,8 @@ for later work.
    a rule from confidence, answer length or model self-report; the bank holds
    every reply to try one.
 3. **Run the held-out 565 under the
-   [frozen protocol](../experiments/mmmu-heldout-comparison-2026-12-07.md).** It
-   waits for OpenMined to agree to the split. It can confirm differences of
+   [frozen protocol](../experiments/mmmu-heldout-comparison-2026-12-07.md).** OpenMined
+   agreed the split on 2026-12-07. It can confirm differences of
    about 1 to 2.5 points, larger than most seen here.
 4. **Add a detail-dependent benchmark.** The blind run and the error review
    point the same way: MMMU questions seldom depend on small regions, which
