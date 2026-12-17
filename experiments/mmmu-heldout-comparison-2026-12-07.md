@@ -10,7 +10,8 @@ Banks: [Gemini](mmmu-heldout-gemini-flash-answer-bank-2026-12-07.toml),
 
 **Status.** Written on 2026-12-07, before any held-out call of these policies.
 The protocol is frozen by the commit that adds this file. OpenMined agreed the same day
-to the split, which moved a third of MMMU validation into development.
+to the split, which moved a third of MMMU validation into development. The run
+finished on 2026-12-16; see [Results](#results).
 
 **Question.** On questions that played no part in choosing the policies, does
 spending calls on image views beat spending them on repeated answers to the
@@ -134,5 +135,66 @@ uv run --locked python -m scripts.analyze_held_out experiments/mmmu-heldout-comp
 
 ## Deviations
 
-None so far. Any change after the first held-out call is listed here with its
-reason.
+None. Each bank used the first run and all three reruns, 20 minutes apart.
+
+## Results
+
+Run on 2026-12-16 from commit `89b13fa` with ScreamingFace SDK 0.1.19, the three
+banks side by side.
+[Scores](results/mmmu-heldout-comparison-2026-12-07/summary.json).
+
+**No primary comparison passes the Holm adjustment.** Image views showed no
+detectable difference from repeated answers to the unchanged image, in any of
+the three families.
+
+| Accuracy, % | Calls | Gemini | Haiku | Qwen |
+| --- | --- | ---: | ---: | ---: |
+| Single pass | 1 | 84.38 | 71.11 | 87.57 |
+| Same-image resampling, vote | 4 | 84.87 | 71.28 | 87.96 |
+| Fixed-view TTA, vote | 4 | 84.52 | 72.12 | 87.29 |
+| Same-image stopping | about 2.1 | 84.87 | 71.28 | 87.96 |
+| Disagreement-triggered TTA | about 2.1 | 84.44 | 71.83 | 87.11 |
+
+The cross-model ensemble, one call to each family, scores 86.95% at three calls;
+three calls to Qwen alone score 87.96%. Qwen and Gemini alternately until two
+agree score 88.07%.
+
+| Primary comparison | Family | Difference, points | 95% interval | Holm p |
+| --- | --- | ---: | --- | ---: |
+| Fixed views over same-image vote | Gemini | -0.35 | -1.26 to +0.58 | 1.00 |
+| Fixed views over same-image vote | Haiku | +0.84 | -0.40 to +2.09 | 1.00 |
+| Fixed views over same-image vote | Qwen | -0.67 | -1.47 to +0.06 | 0.79 |
+| Triggered views over same-image stopping | Gemini | -0.43 | -1.48 to +0.62 | 1.00 |
+| Triggered views over same-image stopping | Haiku | +0.54 | -0.90 to +1.97 | 1.00 |
+| Triggered views over same-image stopping | Qwen | -0.86 | -1.72 to -0.05 | 0.48 |
+| Same-image stopping over one call | Gemini | +0.49 | -0.04 to +1.06 | 0.95 |
+| Same-image stopping over one call | Haiku | +0.18 | -0.80 to +1.15 | 1.00 |
+| Same-image stopping over one call | Qwen | +0.40 | -0.13 to +0.93 | 1.00 |
+| One call per family over three Qwen calls | all | -1.02 | -2.15 to +0.13 | 0.78 |
+| Qwen and Gemini over Qwen alone | Qwen, Gemini | +0.11 | -0.60 to +0.80 | 1.00 |
+
+The intervals exclude view gains larger than about 0.6 points for Gemini, 0.1
+for Qwen and 2.1 for Haiku over the same-image vote. The gain of same-image
+stopping over one call seen on development (+0.89, +1.00, +0.12) is not
+confirmed.
+
+**Completeness.** Each bank answered 9,036 of 9,040 calls. The four missing calls
+of each are the `tiles` view of `validation_Geography_16`, rejected as too large,
+the risk listed above. On the other 564 questions the conclusions are the same.
+Haiku gave 11 replies without a letter; one Qwen reply hit the token limit.
+
+**Cost.** $17.44 for Gemini, $21.48 for Haiku and $26.67 for Qwen, $65.59 in all,
+as reported for answered calls. The first pass took 5.3, 5.2 and 6.4 hours.
+
+**Against the hosted Gemini baseline.** One seeded call scores 84.39% here and
+84.69% in the hosted four-call run, on average over four seeds. The four-call
+votes differ more, 84.87% against 86.02%: they disagree on 26 questions, 17 to 9,
+which a sign test does not tell apart from chance.
+
+Every attempt, with replies:
+[Gemini](https://github.com/ternaus/vlm-tta/releases/download/experiment-artifacts/mmmu-heldout-gemini-flash-answer-bank-2026-12-07-calls.jsonl)
+(SHA-256 `712b77b845e5f57b4b1ae698b13e828ae1ff6779a3a1cf5a844eaf1089e3b949`),
+[Haiku](https://github.com/ternaus/vlm-tta/releases/download/experiment-artifacts/mmmu-heldout-claude-haiku-answer-bank-2026-12-07-calls.jsonl)
+(SHA-256 `19132996e1b873d9ab3a4568c74f7284f9500f255fb14965ea61d9661be12326`),
+[Qwen](https://github.com/ternaus/vlm-tta/releases/download/experiment-artifacts/mmmu-heldout-qwen4-max-answer-bank-2026-12-07-calls.jsonl)
+(SHA-256 `7daf3ddf36c39acf2d388a6d6916c4540822708d93409fbafed345489b5bded9`).

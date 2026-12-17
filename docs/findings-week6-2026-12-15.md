@@ -1,13 +1,13 @@
 # Week 6 results: image views with fixed and adaptive policies
 
-Status on 2026-12-15. Two models, Gemini 3 Flash Preview and Claude Haiku 4.5, four samples per view, web search and
-caching off.
+Status on 2026-12-16. Gemini 3 Flash Preview and Claude Haiku 4.5, plus Qwen4 Max on held-out MMMU, four samples per
+view, web search and caching off.
 
 ## Short version
 
 Image views help when the answer depends on a small detail, and only as much as the model can find that detail. On
 ZoomBench, Gemini gains 13 points from a crop of the region it picks itself. On MMMU, views do not beat repeating the
-same image.
+same image, on the development questions and on the held-out ones.
 
 ## Policies
 
@@ -44,6 +44,21 @@ The views were chosen here, so this is exploratory.
 
 Sending the original at its source resolution does not explain the gain.
 
+## MMMU, 565 held-out questions
+
+Protocol and policies frozen on 2026-12-07, before any held-out call.
+[Experiment and all eleven comparisons](../experiments/mmmu-heldout-comparison-2026-12-07.md).
+
+| Method of the proposal, accuracy, % | Gemini | Haiku | Qwen |
+| --- | --- | --- | --- |
+| Single pass | 84.38 | 71.11 | 87.57 |
+| Same-image resampling | 84.87 | 71.28 | 87.96 |
+| Fixed-view TTA | 84.52 | 72.12 | 87.29 |
+| Disagreement-triggered TTA | 84.44 | 71.83 | 87.11 |
+| Cross-model ensemble, one call each | 86.95 for all three | | |
+
+No comparison passes the Holm adjustment. Qwen alone beats the one-call-each ensemble by 1.02 points, not detectably.
+
 ## MMMU, 423 development questions
 
 No view beats the original, and at equal calls a vote over views loses to repeated answers. Stopping once two answers
@@ -57,5 +72,4 @@ agree matches the four-call vote at about half its cost.
   Gemini's in 74%.
 - These runs call the models through the ScreamingFace engine but are not leaderboard entries: hosted benchmarks have
   no per-case image views ([screamingface#2273](https://github.com/ScreamingFace/screamingface/issues/2273)).
-- The held-out MMMU comparison has not run yet; OpenMined agreed its split on 2026-12-07
-  ([protocol](../experiments/mmmu-heldout-comparison-2026-12-07.md)).
+- The MMMU views are cut from the benchmark's 1,024 px images, so a tile adds no pixels the model has not seen.

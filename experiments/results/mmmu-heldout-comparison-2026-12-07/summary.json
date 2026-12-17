@@ -1,0 +1,305 @@
+{
+  "questions": 565,
+  "unanswered_calls": {
+    "G:tiles": 4,
+    "H:tiles": 4,
+    "Q:tiles": 4
+  },
+  "policies": {
+    "G_single": {
+      "accuracy": 0.8438053097345133,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.0014877050442477875
+    },
+    "G_repeat": {
+      "accuracy": 0.8486725663716814,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.00595082017699115
+    },
+    "G_repeat_until": {
+      "accuracy": 0.8486725663716814,
+      "calls_per_question": 2.066961651917404,
+      "cost_per_question_usd": 0.0031219529793510324
+    },
+    "G_views": {
+      "accuracy": 0.8452087942477876,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.007717687123893805
+    },
+    "G_views_until": {
+      "accuracy": 0.844399889380531,
+      "calls_per_question": 2.0766592920353983,
+      "cost_per_question_usd": 0.0031843306664823007
+    },
+    "H_single": {
+      "accuracy": 0.7110619469026549,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.002236141150442478
+    },
+    "H_repeat": {
+      "accuracy": 0.7128318584070796,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.008944564601769912
+    },
+    "H_repeat_until": {
+      "accuracy": 0.7128318584070796,
+      "calls_per_question": 2.1932153392330385,
+      "cost_per_question_usd": 0.005007366371681417
+    },
+    "H_views": {
+      "accuracy": 0.7212112831858407,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.009504584513274336
+    },
+    "H_views_until": {
+      "accuracy": 0.7182660398230089,
+      "calls_per_question": 2.2138827433628316,
+      "cost_per_question_usd": 0.004852481194690265
+    },
+    "Q_single": {
+      "accuracy": 0.8756637168141593,
+      "calls_per_question": 1.0,
+      "cost_per_question_usd": 0.0027045969092920354
+    },
+    "Q_repeat": {
+      "accuracy": 0.879646017699115,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.010818387637168142
+    },
+    "Q_repeat_until": {
+      "accuracy": 0.879646017699115,
+      "calls_per_question": 2.049852507374631,
+      "cost_per_question_usd": 0.005800336057522124
+    },
+    "Q_views": {
+      "accuracy": 0.8728982300884955,
+      "calls_per_question": 4.0,
+      "cost_per_question_usd": 0.011802039915929203
+    },
+    "Q_views_until": {
+      "accuracy": 0.8710591814159292,
+      "calls_per_question": 2.0620575221238937,
+      "cost_per_question_usd": 0.005682027668279867
+    },
+    "Q_three": {
+      "accuracy": 0.879646017699115,
+      "calls_per_question": 3.0,
+      "cost_per_question_usd": 0.008113790727876106
+    },
+    "QGH_one_each": {
+      "accuracy": 0.8694690265486725,
+      "calls_per_question": 3.0,
+      "cost_per_question_usd": 0.006428443103982301
+    },
+    "QG_until": {
+      "accuracy": 0.8807030481809243,
+      "calls_per_question": 2.1371681415929205,
+      "cost_per_question_usd": 0.005038225169309242
+    }
+  },
+  "primary": {
+    "Gemini: fixed views over same-image vote": {
+      "difference": -0.0034637721238938053,
+      "ci95": [
+        -0.01261113799778761,
+        0.005752385232300882
+      ],
+      "p": 0.4704352956470435,
+      "p_holm": 1.0
+    },
+    "Gemini: disagreement-triggered views over same-image stopping": {
+      "difference": -0.0042726769911504425,
+      "ci95": [
+        -0.014781872234513275,
+        0.006181208517699111
+      ],
+      "p": 0.43430565694343054,
+      "p_holm": 1.0
+    },
+    "Gemini: same-image stopping over one call": {
+      "difference": 0.0048672566371681415,
+      "ci95": [
+        -0.0004424778761061947,
+        0.010619469026548672
+      ],
+      "p": 0.11817881821181789,
+      "p_holm": 0.9454305456945431
+    },
+    "Haiku: fixed views over same-image vote": {
+      "difference": 0.008379424778761062,
+      "ci95": [
+        -0.003968646294247788,
+        0.0209070796460177
+      ],
+      "p": 0.18745812541874582,
+      "p_holm": 1.0
+    },
+    "Haiku: disagreement-triggered views over same-image stopping": {
+      "difference": 0.005434181415929203,
+      "ci95": [
+        -0.008960349834070796,
+        0.019670734236725645
+      ],
+      "p": 0.45795542044579557,
+      "p_holm": 1.0
+    },
+    "Haiku: same-image stopping over one call": {
+      "difference": 0.0017699115044247787,
+      "ci95": [
+        -0.007964601769911504,
+        0.011504424778761062
+      ],
+      "p": 0.7862021379786203,
+      "p_holm": 1.0
+    },
+    "Qwen: fixed views over same-image vote": {
+      "difference": -0.006747787610619469,
+      "ci95": [
+        -0.014726216814159292,
+        0.0006498893805309734
+      ],
+      "p": 0.08759912400875991,
+      "p_holm": 0.7883921160788392
+    },
+    "Qwen: disagreement-triggered views over same-image stopping": {
+      "difference": -0.008586836283185842,
+      "ci95": [
+        -0.01716019081858407,
+        -0.00047013274336283185
+      ],
+      "p": 0.04405955940440596,
+      "p_holm": 0.48465515344846555
+    },
+    "Qwen: same-image stopping over one call": {
+      "difference": 0.003982300884955752,
+      "ci95": [
+        -0.001327433628318584,
+        0.009292035398230088
+      ],
+      "p": 0.1897681023189768,
+      "p_holm": 1.0
+    },
+    "One call per family over three Qwen calls": {
+      "difference": -0.010176991150442478,
+      "ci95": [
+        -0.021469625737463124,
+        0.0012631360619469003
+      ],
+      "p": 0.07756922430775692,
+      "p_holm": 0.7756922430775692
+    },
+    "Qwen and Gemini over Qwen alone, both until two agree": {
+      "difference": 0.0010570304818092431,
+      "ci95": [
+        -0.005973451327433628,
+        0.007964601769911504
+      ],
+      "p": 0.7720822791772082,
+      "p_holm": 1.0
+    }
+  },
+  "complete_cases": {
+    "questions": 564,
+    "primary": {
+      "Gemini: fixed views over same-image vote": {
+        "difference": -0.0034699135638297874,
+        "ci95": [
+          -0.012557139295212766,
+          0.005769337322695036
+        ],
+        "p": 0.46614533854661455,
+        "p_holm": 1.0
+      },
+      "Gemini: disagreement-triggered views over same-image stopping": {
+        "difference": -0.004280252659574468,
+        "ci95": [
+          -0.014780377327127659,
+          0.006178316156914889
+        ],
+        "p": 0.4318556814431856,
+        "p_holm": 1.0
+      },
+      "Gemini: same-image stopping over one call": {
+        "difference": 0.004875886524822695,
+        "ci95": [
+          -0.0004432624113475177,
+          0.010638297872340425
+        ],
+        "p": 0.11547884521154789,
+        "p_holm": 0.9238307616923831
+      },
+      "Haiku: fixed views over same-image vote": {
+        "difference": 0.008615913120567377,
+        "ci95": [
+          -0.003698470744680851,
+          0.02072944370567376
+        ],
+        "p": 0.17762822371776282,
+        "p_holm": 1.0
+      },
+      "Haiku: disagreement-triggered views over same-image stopping": {
+        "difference": 0.005665447695035461,
+        "ci95": [
+          -0.008484665890957447,
+          0.019746301529255314
+        ],
+        "p": 0.44278557214427855,
+        "p_holm": 1.0
+      },
+      "Haiku: same-image stopping over one call": {
+        "difference": 0.0017730496453900709,
+        "ci95": [
+          -0.007978723404255319,
+          0.01152482269503546
+        ],
+        "p": 0.7870721292787072,
+        "p_holm": 1.0
+      },
+      "Qwen: fixed views over same-image vote": {
+        "difference": -0.006759751773049646,
+        "ci95": [
+          -0.014898465203900708,
+          0.0005956338652482269
+        ],
+        "p": 0.0874091259087409,
+        "p_holm": 0.7866821331786682
+      },
+      "Qwen: disagreement-triggered views over same-image stopping": {
+        "difference": -0.008602061170212765,
+        "ci95": [
+          -0.01734333444148936,
+          -0.0005263741134751773
+        ],
+        "p": 0.043949560504394955,
+        "p_holm": 0.4834451655483445
+      },
+      "Qwen: same-image stopping over one call": {
+        "difference": 0.003989361702127659,
+        "ci95": [
+          -0.0013297872340425532,
+          0.009308510638297872
+        ],
+        "p": 0.1888881111188888,
+        "p_holm": 1.0
+      },
+      "One call per family over three Qwen calls": {
+        "difference": -0.010195035460992909,
+        "ci95": [
+          -0.021849143026004728,
+          0.0012288988622931349
+        ],
+        "p": 0.07788922110778893,
+        "p_holm": 0.7788922110778893
+      },
+      "Qwen and Gemini over Qwen alone, both until two agree": {
+        "difference": 0.0010589046493301817,
+        "ci95": [
+          -0.005837519700551615,
+          0.00805260047281324
+        ],
+        "p": 0.7692723072769272,
+        "p_holm": 1.0
+      }
+    }
+  }
+}

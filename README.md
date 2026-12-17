@@ -37,7 +37,9 @@ choosing the views:
 | Original plus four tiles | 70.33% | 46.74% |
 | Original plus a crop the model picked | 76.69% | 45.41% |
 
-The Gemini gains pass the Holm adjustment; the Haiku ones do not. On MMMU, views do not help. The
+The Gemini gains pass the Holm adjustment; the Haiku ones do not. On MMMU, views do not help: on 565
+[held-out questions](experiments/mmmu-heldout-comparison-2026-12-07.md), with policies frozen beforehand, no view
+policy differs detectably from repeating the same image for Gemini, Claude Haiku or Qwen. The
 [week 6 findings](docs/findings-week6-2026-12-15.md) give the full picture and its limits.
 
 ## Research documents
